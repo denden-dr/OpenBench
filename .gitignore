@@ -36,3 +36,6 @@ __pycache__/
 # Graphify
 .graphify/
 graphify-out/cache
+
+# AGENTS
+.agents/

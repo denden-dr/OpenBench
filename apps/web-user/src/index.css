@@ -1,14 +1,293 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
 @import "tailwindcss";
 
-@theme {
-  --color-primary: #324376;
-  --color-secondary: #586ba4;
-  --color-accent: #f5dd90;
-  --color-tertiary: #f68e5f;
-  --color-danger: #f76c5e;
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  background-color: #f8fafc;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
+
+/* ─────────────────────────────────────────────────────────
+   PALETTE
+   --plum:       #3B1F2B  (replaces pure black — borders, shadows, text)
+   --amber:      #F18F01  (primary accent — replaces yellow)
+   --blue:       #2E86AB  (brand trust, secondary)
+   --raspberry:  #A23B72  (decorative, tertiary)
+   --red:        #C73E1D  (live/urgency)
+   --bg-light:   #FBF7F4  (warm off-white)
+   --bg-dark:    #180C13  (dark plum)
+   --card-dark:  #251221  (dark card)
+───────────────────────────────────────────────────────── */
+
+/* ─────────────────────────────────────────────────────────
+   NEUBRUTALISM GRID BACKGROUND
+───────────────────────────────────────────────────────── */
+.nb-grid {
+  background-image:
+    linear-gradient(to right, rgba(59, 31, 43, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 31, 43, 0.07) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.dark .nb-grid {
+  background-image:
+    linear-gradient(to right, rgba(162, 59, 114, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(162, 59, 114, 0.05) 1px, transparent 1px);
+}
+
+/* ─────────────────────────────────────────────────────────
+   DISPLAY TYPOGRAPHY
+───────────────────────────────────────────────────────── */
+.nb-display {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 7.5vw, 5.5rem);
+  line-height: 0.91;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+
+/* ─────────────────────────────────────────────────────────
+   MARQUEE
+───────────────────────────────────────────────────────── */
+@keyframes marquee {
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+  will-change: transform;
+}
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* ─────────────────────────────────────────────────────────
+   SCAN LINE
+───────────────────────────────────────────────────────── */
+@keyframes scanLine {
+  0%   { top: 0%;   opacity: 0; }
+  12%  { opacity: 1; }
+  88%  { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+.animate-scan {
+  animation: scanLine 3.5s ease-in-out infinite;
+  will-change: top, opacity;
+}
+
+/* ─────────────────────────────────────────────────────────
+   SCROLL REVEAL
+───────────────────────────────────────────────────────── */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.delay-100 { transition-delay: 100ms; }
+.delay-200 { transition-delay: 200ms; }
+.delay-300 { transition-delay: 300ms; }
+.delay-400 { transition-delay: 400ms; }
+
+/* ─────────────────────────────────────────────────────────
+   NEUBRUTALISM CARDS  (plum border/shadow)
+───────────────────────────────────────────────────────── */
+.nb-card {
+  background: #ffffff;
+  border: 3px solid #3b1f2b;
+  box-shadow: 5px 5px 0px #3b1f2b;
+  border-radius: 4px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.dark .nb-card {
+  background: #251221;
+  border-color: #a23b72;
+  box-shadow: 5px 5px 0px #a23b72;
+}
+.nb-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0px #3b1f2b;
+}
+.dark .nb-card:hover {
+  box-shadow: 7px 7px 0px #a23b72;
+}
+
+.nb-card-xl {
+  background: #ffffff;
+  border: 4px solid #3b1f2b;
+  box-shadow: 8px 8px 0px #3b1f2b;
+  border-radius: 4px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.dark .nb-card-xl {
+  background: #251221;
+  border-color: #a23b72;
+  box-shadow: 8px 8px 0px #a23b72;
+}
+.nb-card-xl:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 11px 11px 0px #3b1f2b;
+}
+.dark .nb-card-xl:hover {
+  box-shadow: 11px 11px 0px #a23b72;
+}
+
+/* ─────────────────────────────────────────────────────────
+   NEUBRUTALISM BUTTONS
+───────────────────────────────────────────────────────── */
+
+/* Raspberry primary */
+.nb-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #a23b72;
+  color: #fbf7f4;
+  border: 2px solid #3b1f2b;
+  box-shadow: 3px 3px 0px #3b1f2b;
+  border-radius: 3px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
+}
+.nb-btn-primary:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0px #3b1f2b;
+  background: #8b2f61;
+}
+.nb-btn-primary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #3b1f2b;
+}
+.dark .nb-btn-primary {
+  border-color: #2e86ab;
+  box-shadow: 3px 3px 0px #2e86ab;
+}
+.dark .nb-btn-primary:hover {
+  box-shadow: 5px 5px 0px #2e86ab;
+}
+.dark .nb-btn-primary:active {
+  box-shadow: 1px 1px 0px #2e86ab;
+}
+
+/* Plum solid */
+.nb-btn-black {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #3b1f2b;
+  color: #fbf7f4;
+  border: 2px solid #3b1f2b;
+  box-shadow: 3px 3px 0px #3b1f2b;
+  border-radius: 3px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.nb-btn-black:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0px #3b1f2b;
+}
+.nb-btn-black:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #3b1f2b;
+}
+.dark .nb-btn-black {
+  background: #fbf7f4;
+  color: #3b1f2b;
+  border-color: #2e86ab;
+  box-shadow: 3px 3px 0px #2e86ab;
+}
+.dark .nb-btn-black:hover {
+  box-shadow: 5px 5px 0px #2e86ab;
+}
+.dark .nb-btn-black:active {
+  box-shadow: 1px 1px 0px #2e86ab;
+}
+
+/* Ghost / outline */
+.nb-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  color: #3b1f2b;
+  border: 2px solid #3b1f2b;
+  box-shadow: 2px 2px 0px #3b1f2b;
+  border-radius: 3px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.1s ease, color 0.1s ease;
+}
+.dark .nb-btn-ghost {
+  color: #fbf7f4;
+  border-color: #2e86ab;
+  box-shadow: 2px 2px 0px #2e86ab;
+}
+.nb-btn-ghost:hover {
+  transform: translate(-1px, -1px);
+  background: #2e86ab;
+  color: #fbf7f4;
+  border-color: #3b1f2b;
+  box-shadow: 3px 3px 0px #3b1f2b;
+}
+.nb-btn-ghost:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px #3b1f2b;
+}
+
+/* ─────────────────────────────────────────────────────────
+   ACCESSIBILITY & STATE UTILITIES
+───────────────────────────────────────────────────────── */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+.animate-shake {
+  animation: shake 0.3s ease-in-out;
+}
+
+/* Strict keyboard focus ring system */
+.nb-focus {
+  transition: outline 0.1s ease;
+}
+.nb-focus:focus-visible {
+  outline: 4px solid #2E86AB !important;
+  outline-offset: 3px !important;
+}
+.dark .nb-focus:focus-visible {
+  outline-color: #F18F01 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal,
+  .nb-grid,
+  .animate-marquee,
+  .animate-scan,
+  .animate-shake {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
