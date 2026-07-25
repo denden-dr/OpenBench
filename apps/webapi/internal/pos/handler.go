@@ -23,12 +23,8 @@ func (h *Handler) getTransactionID(c fiber.Ctx) (string, error) {
 }
 
 func (h *Handler) Checkout(c fiber.Ctx) error {
-	var req models.CheckoutRequest
-	if err := c.Bind().JSON(&req); err != nil {
-		return fiber.NewError(fiber.StatusBadRequest, "Invalid JSON format: "+err.Error())
-	}
-
-	if err := utils.ValidateStruct(req); err != nil {
+	req, err := utils.BindAndValidate[models.CheckoutRequest](c)
+	if err != nil {
 		return err
 	}
 
