@@ -1,14 +1,18 @@
 package main
 
 import (
+	"context"
 	"log/slog"
 	"os"
+	"os/signal"
+	"syscall"
 
 	"github.com/denden-dr/OpenBench/config"
 	"github.com/denden-dr/OpenBench/internal/auth"
 	"github.com/denden-dr/OpenBench/internal/dashboard"
 	"github.com/denden-dr/OpenBench/internal/database"
 	"github.com/denden-dr/OpenBench/internal/events"
+	"github.com/denden-dr/OpenBench/internal/health"
 	"github.com/denden-dr/OpenBench/internal/inventory"
 	"github.com/denden-dr/OpenBench/internal/logger"
 	"github.com/denden-dr/OpenBench/internal/pos"
@@ -17,6 +21,9 @@ import (
 )
 
 func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
 	cfg, err := config.Load()
 	if err != nil {
 		slog.Error("failed to load configuration", "error", err)
@@ -53,43 +60,26 @@ func main() {
 
 	txManager := database.NewTxManager(db)
 
-	// Wire Auth Layers
+	// Wire Domain Modules
+	healthMod := health.NewModule(db)
+
 	authMod, stopAuth := auth.NewModule(db, cfg)
 	defer stopAuth()
 
-	// Wire Domains
-	// 1. Repositories
-	ticketQR := ticket.NewQueryRepository(db)
-	ticketCR := ticket.NewCommandRepository(db)
+	inventoryMod := inventory.NewModule(db)
 
-	warrantyQR := warranty.NewQueryRepository(db)
-	warrantyCR := warranty.NewCommandRepository(db)
+	ticketCreator := ticket.NewCreator(ticket.NewQueryRepository(db), ticket.NewCommandRepository(db))
+	warrantyMod := warranty.NewModule(db, txManager, ticketCreator)
+	ticketMod := ticket.NewModule(db, txManager, warrantyMod.Generator, eventBus, cfg.App.EncryptionKey)
 
-	invQR := inventory.NewQueryRepository(db)
-	invCR := inventory.NewCommandRepository(db)
-
-	posQR := pos.NewQueryRepository(db)
-	posCR := pos.NewCommandRepository(db)
-
-	// 2. Cross-domain helpers (Creators / Generators)
-	ticketCreator := ticket.NewCreator(ticketQR, ticketCR)
-	warrantyGen := warranty.NewGenerator(warrantyCR)
-
-	// 3. Services
-	warrantySvc := warranty.NewService(warrantyQR, warrantyCR, txManager, ticketCreator)
-	ticketSvc := ticket.NewService(ticketQR, ticketCR, txManager, warrantyGen, eventBus, cfg.App.EncryptionKey)
-	invSvc := inventory.NewService(invQR, invCR)
-	posSvc := pos.NewService(posQR, posCR, invQR, invCR, txManager)
-
-	// 4. Modules
-	warrantyMod := warranty.NewModule(warrantySvc)
-	ticketMod := ticket.NewModule(ticketSvc)
-	inventoryMod := inventory.NewModule(invSvc, invQR, invCR)
-	posMod := pos.NewModule(posSvc)
+	posMod := pos.NewModule(db, inventoryMod.QueryRepo, inventoryMod.CommandRepo, txManager)
 	dashboardMod := dashboard.NewModule(db)
 
 	app := newFiberApp(cfg)
 
-	registerRoutes(app, cfg, db, authMod, warrantyMod, ticketMod, inventoryMod, posMod, dashboardMod)
-	listenAndServe(app, cfg.App.Port)
+	registerRoutes(app, cfg, healthMod, authMod, warrantyMod, ticketMod, inventoryMod, posMod, dashboardMod)
+	if err := listenAndServe(ctx, app, cfg.App.Port); err != nil {
+		slog.Error("server runtime error", "error", err)
+	}
 }
+
