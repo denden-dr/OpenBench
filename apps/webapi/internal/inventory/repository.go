@@ -14,6 +14,7 @@ import (
 
 type QueryRepository interface {
 	FindByID(ctx context.Context, id string) (*models.Product, error)
+	FindByName(ctx context.Context, name string) (*models.Product, error)
 	FindAll(ctx context.Context, search string, limit int, cursor string) ([]models.Product, string, error)
 }
 
@@ -61,7 +62,30 @@ func (r *sqlQueryRepository) FindByID(ctx context.Context, id string) (*models.P
 	}
 
 	var p models.Product
-	err = r.db.GetContext(ctx, &p, query, args...)
+	querier := database.GetQuerier(ctx, r.db)
+	err = querier.GetContext(ctx, &p, query, args...)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &p, nil
+}
+
+func (r *sqlQueryRepository) FindByName(ctx context.Context, name string) (*models.Product, error) {
+	query, args, err := r.psql.Select(productColumns...).
+		From("products").
+		Where(squirrel.Eq{"name": name, "deleted_at": nil}).
+		Limit(1).
+		ToSql()
+	if err != nil {
+		return nil, err
+	}
+
+	var p models.Product
+	querier := database.GetQuerier(ctx, r.db)
+	err = querier.GetContext(ctx, &p, query, args...)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
