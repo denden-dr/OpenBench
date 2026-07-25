@@ -34,6 +34,11 @@ func main() {
 }
 
 func run(cfg *config.Config) error {
+	if cfg.App.Env != "development" && cfg.App.Env != "testing" {
+		slog.Info("Database seeder skipped: environment is not development or testing", slog.String("env", cfg.App.Env))
+		return nil
+	}
+
 	db, err := database.NewPostgresDB(cfg.DB)
 	if err != nil {
 		return err
@@ -45,16 +50,17 @@ func run(cfg *config.Config) error {
 
 	authQueryRepo := auth.NewQueryRepository(db, cache)
 	authCommandRepo := auth.NewCommandRepository(db, cache)
+	txManager := database.NewTxManager(db)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
 	slog.Info("Running database seeder...")
-	if err := SeedDefaultAdmin(ctx, authQueryRepo, authCommandRepo, cfg); err != nil {
+	if err := SeedDefaultAdmin(ctx, authQueryRepo, authCommandRepo); err != nil {
 		return err
 	}
 
-	if err := SeedDefaultProducts(ctx, db, cfg); err != nil {
+	if err := SeedDefaultProducts(ctx, db, txManager); err != nil {
 		return err
 	}
 
@@ -62,11 +68,7 @@ func run(cfg *config.Config) error {
 	return nil
 }
 
-func SeedDefaultAdmin(ctx context.Context, queryRepo auth.QueryRepository, commandRepo auth.CommandRepository, cfg *config.Config) error {
-	if cfg.App.Env != "development" && cfg.App.Env != "testing" {
-		return nil
-	}
-
+func SeedDefaultAdmin(ctx context.Context, queryRepo auth.QueryRepository, commandRepo auth.CommandRepository) error {
 	email := "admin@openbench.com"
 	password := "secretpassword123"
 
@@ -103,14 +105,8 @@ func SeedDefaultAdmin(ctx context.Context, queryRepo auth.QueryRepository, comma
 	return nil
 }
 
-func SeedDefaultProducts(ctx context.Context, db *sqlx.DB, cfg *config.Config) error {
-	slog.Debug("SeedDefaultProducts: starting", slog.String("env", cfg.App.Env))
-
-	if cfg.App.Env != "development" && cfg.App.Env != "testing" {
-		slog.Debug("SeedDefaultProducts: skipped (env not dev/test)")
-		return nil
-	}
-
+func SeedDefaultProducts(ctx context.Context, db *sqlx.DB, txManager database.TxManager) error {
+	queryRepo := inventory.NewQueryRepository(db)
 	commandRepo := inventory.NewCommandRepository(db)
 
 	products := []struct {
@@ -125,22 +121,31 @@ func SeedDefaultProducts(ctx context.Context, db *sqlx.DB, cfg *config.Config) e
 		{Name: "Lightning to USB-C Cable 2m", Price: 150000, Stock: 0},
 	}
 
-	slog.Debug("SeedDefaultProducts: products to seed", slog.Int("count", len(products)))
+	return txManager.RunInTx(ctx, func(txCtx context.Context) error {
+		for _, p := range products {
+			existing, err := queryRepo.FindByName(txCtx, p.Name)
+			if err != nil {
+				slog.ErrorContext(txCtx, "SeedDefaultProducts: check existing product failed", slog.String("name", p.Name), slog.Any("error", err))
+				return err
+			}
+			if existing != nil {
+				slog.InfoContext(txCtx, "Product already exists. Skipping...", slog.String("name", p.Name))
+				continue
+			}
 
-	for _, p := range products {
-		product := &models.Product{
-			ID:    uuid.New().String(),
-			Name:  p.Name,
-			Price: p.Price,
-			Stock: p.Stock,
+			product := &models.Product{
+				ID:    uuid.New().String(),
+				Name:  p.Name,
+				Price: p.Price,
+				Stock: p.Stock,
+			}
+			if err := commandRepo.Create(txCtx, product); err != nil {
+				slog.ErrorContext(txCtx, "SeedDefaultProducts: create failed", slog.String("name", p.Name), slog.Any("error", err))
+				return err
+			}
+			slog.InfoContext(txCtx, "Seeded product", slog.String("name", p.Name))
 		}
-		if err := commandRepo.Create(ctx, product); err != nil {
-			slog.Error("SeedDefaultProducts: create failed", slog.String("name", p.Name), slog.Any("error", err))
-			return err
-		}
-		slog.InfoContext(ctx, "Seeded product", slog.String("name", p.Name))
-	}
-
-	slog.Debug("SeedDefaultProducts: completed successfully")
-	return nil
+		return nil
+	})
 }
+

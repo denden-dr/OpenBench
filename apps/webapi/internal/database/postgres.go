@@ -63,9 +63,9 @@ func NewPostgresDB(cfg config.DBConfig) (*sqlx.DB, error) {
 	for attempt := 0; attempt < cfg.MaxRetries; attempt++ {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		lastErr = wrappedDB.PingContext(ctx)
-		cancel()
 
 		if lastErr == nil {
+			cancel()
 			break
 		}
 
@@ -85,6 +85,7 @@ func NewPostgresDB(cfg config.DBConfig) (*sqlx.DB, error) {
 			slog.Any("error", lastErr),
 			slog.Duration("retry_delay", delay),
 		)
+		cancel()
 		time.Sleep(delay)
 	}
 

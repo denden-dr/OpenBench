@@ -14,12 +14,8 @@ func NewHandler(service Service) *Handler {
 }
 
 func (h *Handler) CreateTicket(c fiber.Ctx) error {
-	var req CreateTicketRequest
-	if err := c.Bind().JSON(&req); err != nil {
-		return fiber.NewError(fiber.StatusBadRequest, "Invalid JSON format: "+err.Error())
-	}
-
-	if err := utils.ValidateStruct(req); err != nil {
+	req, err := utils.BindAndValidate[CreateTicketRequest](c)
+	if err != nil {
 		return err
 	}
 
@@ -90,12 +86,8 @@ func (h *Handler) UpdateTicketStatus(c fiber.Ctx) error {
 		return err
 	}
 
-	var req ChangeStatusRequest
-	if err := c.Bind().JSON(&req); err != nil {
-		return fiber.NewError(fiber.StatusBadRequest, "Invalid JSON format: "+err.Error())
-	}
-
-	if err := utils.ValidateStruct(req); err != nil {
+	req, err := utils.BindAndValidate[ChangeStatusRequest](c)
+	if err != nil {
 		return err
 	}
 
@@ -115,12 +107,8 @@ func (h *Handler) UpdateTicketDetails(c fiber.Ctx) error {
 		return err
 	}
 
-	var req UpdateTicketRequest
-	if err := c.Bind().JSON(&req); err != nil {
-		return fiber.NewError(fiber.StatusBadRequest, "Invalid JSON format: "+err.Error())
-	}
-
-	if err := utils.ValidateStruct(req); err != nil {
+	req, err := utils.BindAndValidate[UpdateTicketRequest](c)
+	if err != nil {
 		return err
 	}
 
@@ -140,12 +128,8 @@ func (h *Handler) EmergencyUpdateTicket(c fiber.Ctx) error {
 		return err
 	}
 
-	var req EmergencyUpdateTicketRequest
-	if err := c.Bind().JSON(&req); err != nil {
-		return fiber.NewError(fiber.StatusBadRequest, "Invalid JSON format: "+err.Error())
-	}
-
-	if err := utils.ValidateStruct(req); err != nil {
+	req, err := utils.BindAndValidate[EmergencyUpdateTicketRequest](c)
+	if err != nil {
 		return err
 	}
 

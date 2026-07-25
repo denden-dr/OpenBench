@@ -30,12 +30,8 @@ func (h *Handler) GetWarrantyByTicketID(c fiber.Ctx) error {
 }
 
 func (h *Handler) CreateClaim(c fiber.Ctx) error {
-	var req CreateClaimRequest
-	if err := c.Bind().JSON(&req); err != nil {
-		return fiber.NewError(fiber.StatusBadRequest, "Invalid JSON format: "+err.Error())
-	}
-
-	if err := utils.ValidateStruct(req); err != nil {
+	req, err := utils.BindAndValidate[CreateClaimRequest](c)
+	if err != nil {
 		return err
 	}
 
@@ -90,12 +86,8 @@ func (h *Handler) UpdateClaim(c fiber.Ctx) error {
 		return err
 	}
 
-	var req UpdateClaimRequest
-	if err := c.Bind().JSON(&req); err != nil {
-		return fiber.NewError(fiber.StatusBadRequest, "Invalid JSON format: "+err.Error())
-	}
-
-	if err := utils.ValidateStruct(req); err != nil {
+	req, err := utils.BindAndValidate[UpdateClaimRequest](c)
+	if err != nil {
 		return err
 	}
 
@@ -115,12 +107,8 @@ func (h *Handler) EvaluateClaim(c fiber.Ctx) error {
 		return err
 	}
 
-	var req EvaluateClaimRequest
-	if err := c.Bind().JSON(&req); err != nil {
-		return fiber.NewError(fiber.StatusBadRequest, "Invalid JSON format: "+err.Error())
-	}
-
-	if err := utils.ValidateStruct(req); err != nil {
+	req, err := utils.BindAndValidate[EvaluateClaimRequest](c)
+	if err != nil {
 		return err
 	}
 
@@ -156,12 +144,8 @@ func (h *Handler) UpdateWarrantyStatus(c fiber.Ctx) error {
 		return err
 	}
 
-	var req UpdateWarrantyStatusRequest
-	if err := c.Bind().JSON(&req); err != nil {
-		return fiber.NewError(fiber.StatusBadRequest, "Invalid JSON format: "+err.Error())
-	}
-
-	if err := utils.ValidateStruct(req); err != nil {
+	req, err := utils.BindAndValidate[UpdateWarrantyStatusRequest](c)
+	if err != nil {
 		return err
 	}
 

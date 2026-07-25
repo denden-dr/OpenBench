@@ -14,13 +14,12 @@ import (
 	"github.com/denden-dr/OpenBench/internal/warranty"
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/limiter"
-	"github.com/jmoiron/sqlx"
 )
 
 func registerRoutes(
 	app *fiber.App,
 	cfg *config.Config,
-	db *sqlx.DB,
+	healthMod health.Module,
 	authMod auth.Module,
 	warrantyMod warranty.Module,
 	ticketMod ticket.Module,
@@ -28,10 +27,8 @@ func registerRoutes(
 	posMod pos.Module,
 	dashboardMod dashboard.Module,
 ) {
-	healthHandler := health.NewHealthHandler(db)
-
 	// Global Public Health Route
-	app.Get("/health", healthHandler.HealthCheckPublic)
+	app.Get("/health", healthMod.Handler.HealthCheckPublic)
 
 	maxRequests := 5
 	if cfg.App.Env == "testing" {
@@ -58,15 +55,8 @@ func registerRoutes(
 
 	// Protected Admin Routes
 	adminGroup := app.Group("/api/v1/admin", auth.RequireAuth(cfg, authMod.QueryRepo), auth.RequireRole("ADMIN"))
-	adminGroup.Get("/health/detail", healthHandler.HealthCheckDetail)
-	adminGroup.Get("/profile", func(c fiber.Ctx) error {
-		return c.Status(fiber.StatusOK).JSON(fiber.Map{
-			"data": fiber.Map{
-				"user_id": c.Locals("userID"),
-				"role":    c.Locals("userRole"),
-			},
-		})
-	})
+	adminGroup.Get("/health/detail", healthMod.Handler.HealthCheckDetail)
+	adminGroup.Get("/profile", authMod.Handler.Profile)
 
 	// Ticket Routes
 	ticketGroup := adminGroup.Group("/services")

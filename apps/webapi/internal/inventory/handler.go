@@ -34,12 +34,8 @@ func (h *Handler) getProductID(c fiber.Ctx) (string, error) {
 }
 
 func (h *Handler) CreateProduct(c fiber.Ctx) error {
-	var req CreateProductRequest
-	if err := c.Bind().JSON(&req); err != nil {
-		return fiber.NewError(fiber.StatusBadRequest, "Invalid JSON format: "+err.Error())
-	}
-
-	if err := utils.ValidateStruct(req); err != nil {
+	req, err := utils.BindAndValidate[CreateProductRequest](c)
+	if err != nil {
 		return err
 	}
 
@@ -59,12 +55,8 @@ func (h *Handler) UpdateProduct(c fiber.Ctx) error {
 		return err
 	}
 
-	var req UpdateProductRequest
-	if err := c.Bind().JSON(&req); err != nil {
-		return fiber.NewError(fiber.StatusBadRequest, "Invalid JSON format: "+err.Error())
-	}
-
-	if err := utils.ValidateStruct(req); err != nil {
+	req, err := utils.BindAndValidate[UpdateProductRequest](c)
+	if err != nil {
 		return err
 	}
 
@@ -84,12 +76,8 @@ func (h *Handler) AdjustStock(c fiber.Ctx) error {
 		return err
 	}
 
-	var req AdjustStockRequest
-	if err := c.Bind().JSON(&req); err != nil {
-		return fiber.NewError(fiber.StatusBadRequest, "Invalid JSON format: "+err.Error())
-	}
-
-	if err := utils.ValidateStruct(req); err != nil {
+	req, err := utils.BindAndValidate[AdjustStockRequest](c)
+	if err != nil {
 		return err
 	}
 

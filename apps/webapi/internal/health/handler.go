@@ -28,7 +28,7 @@ func (h *HealthHandler) HealthCheckPublic(c fiber.Ctx) error {
 
 // HealthCheckDetail verifies the server and database status in detail.
 func (h *HealthHandler) HealthCheckDetail(c fiber.Ctx) error {
-	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	ctx, cancel := context.WithTimeout(c.Context(), 2*time.Second)
 	defer cancel()
 
 	dbStatus := "up"

@@ -1,11 +1,12 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"log/slog"
-	"os"
-	"os/signal"
+	"net/http"
 	"strings"
-	"syscall"
+	"time"
 
 	"github.com/denden-dr/OpenBench/config"
 	"github.com/denden-dr/OpenBench/internal/logger"
@@ -23,8 +24,16 @@ func newFiberApp(cfg *config.Config) *fiber.App {
 	app.Use(recover.New())
 	app.Use(logger.NewMiddleware())
 
+	rawOrigins := strings.Split(cfg.App.AllowedOrigins, ",")
+	allowedOrigins := make([]string, 0, len(rawOrigins))
+	for _, origin := range rawOrigins {
+		if trimmed := strings.TrimSpace(origin); trimmed != "" {
+			allowedOrigins = append(allowedOrigins, trimmed)
+		}
+	}
+
 	app.Use(cors.New(cors.Config{
-		AllowOrigins:     strings.Split(cfg.App.AllowedOrigins, ","),
+		AllowOrigins:     allowedOrigins,
 		AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "Authorization"},
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"},
 		AllowCredentials: true,
@@ -33,22 +42,31 @@ func newFiberApp(cfg *config.Config) *fiber.App {
 	return app
 }
 
-func listenAndServe(app *fiber.App, port string) {
-	sigChan := make(chan os.Signal, 1)
-	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
+func listenAndServe(ctx context.Context, app *fiber.App, port string) error {
+	shutdownDone := make(chan error, 1)
 
 	go func() {
-		<-sigChan
-		slog.Info("Shutting down API server...")
-		if err := app.Shutdown(); err != nil {
-			slog.Error("error during server shutdown", "error", err)
-		}
+		<-ctx.Done()
+		slog.Info("Shutting down API server gracefully...")
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+
+		shutdownDone <- app.ShutdownWithContext(shutdownCtx)
 	}()
 
 	slog.Info("Starting API server", "port", port)
-	if err := app.Listen(":" + port); err != nil {
-		slog.Error("server exited", "error", err)
+	err := app.Listen(":" + port)
+	if err != nil && !errors.Is(err, http.ErrServerClosed) {
+		slog.Error("server exited with error", "error", err)
 	}
 
-	slog.Info("Server stopped")
+	shutdownErr := <-shutdownDone
+	if shutdownErr != nil {
+		slog.Error("error during server shutdown", "error", shutdownErr)
+		return shutdownErr
+	}
+
+	slog.Info("Server stopped gracefully")
+	return nil
 }
+

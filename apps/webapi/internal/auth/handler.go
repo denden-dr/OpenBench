@@ -19,12 +19,8 @@ func NewHandler(service Service, cfg *config.Config) *Handler {
 }
 
 func (h *Handler) Login(c fiber.Ctx) error {
-	var req LoginRequest
-	if err := c.Bind().JSON(&req); err != nil {
-		return fiber.NewError(fiber.StatusBadRequest, "Invalid JSON format: "+err.Error())
-	}
-
-	if err := utils.ValidateStruct(req); err != nil {
+	req, err := utils.BindAndValidate[LoginRequest](c)
+	if err != nil {
 		return err
 	}
 
@@ -88,6 +84,15 @@ func (h *Handler) Me(c fiber.Ctx) error {
 
 	return c.Status(fiber.StatusOK).JSON(SuccessResponse[UserProfileResponse]{
 		Data: result,
+	})
+}
+
+func (h *Handler) Profile(c fiber.Ctx) error {
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"data": fiber.Map{
+			"user_id": c.Locals("userID"),
+			"role":    c.Locals("userRole"),
+		},
 	})
 }
 
