@@ -9,6 +9,7 @@ import (
 	"github.com/denden-dr/OpenBench/internal/database"
 	"github.com/denden-dr/OpenBench/internal/models"
 	"github.com/denden-dr/OpenBench/internal/utils"
+	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 )
 
@@ -194,23 +195,26 @@ func (r *sqlQueryRepository) Search(ctx context.Context, req TicketSearchRequest
 
 	if req.Search != "" {
 		searchPattern := "%" + req.Search + "%"
-		queryBuilder = queryBuilder.Where(squirrel.Or{
-			squirrel.Expr("id::text ILIKE ?", searchPattern),
+		orExprs := squirrel.Or{
 			squirrel.Expr("ticket_number ILIKE ?", searchPattern),
 			squirrel.Expr("customer_name ILIKE ?", searchPattern),
 			squirrel.Expr("device_brand ILIKE ?", searchPattern),
 			squirrel.Expr("device_model ILIKE ?", searchPattern),
-		})
+		}
+		if _, err := uuid.Parse(req.Search); err == nil {
+			orExprs = append(orExprs, squirrel.Eq{"id": req.Search})
+		}
+		queryBuilder = queryBuilder.Where(orExprs)
 	}
 
 	if req.ExactDate != "" {
-		queryBuilder = queryBuilder.Where("created_at::date = ?", req.ExactDate)
+		queryBuilder = queryBuilder.Where("created_at >= ?::timestamptz AND created_at < ?::timestamptz + INTERVAL '1 day'", req.ExactDate, req.ExactDate)
 	} else {
 		if req.StartDate != "" {
-			queryBuilder = queryBuilder.Where("created_at::date >= ?", req.StartDate)
+			queryBuilder = queryBuilder.Where("created_at >= ?::timestamptz", req.StartDate)
 		}
 		if req.EndDate != "" {
-			queryBuilder = queryBuilder.Where("created_at::date <= ?", req.EndDate)
+			queryBuilder = queryBuilder.Where("created_at < ?::timestamptz + INTERVAL '1 day'", req.EndDate)
 		}
 	}
 

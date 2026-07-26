@@ -3,6 +3,7 @@ package dashboard
 import (
 	"context"
 	"sync"
+	"time"
 )
 
 type Service interface {
@@ -10,14 +11,29 @@ type Service interface {
 }
 
 type service struct {
-	repo Repository
+	repo          Repository
+	cacheMu       sync.RWMutex
+	cachedResp    DashboardResponse
+	cachedAt      time.Time
+	cacheDuration time.Duration
 }
 
 func NewService(repo Repository) Service {
-	return &service{repo: repo}
+	return &service{
+		repo:          repo,
+		cacheDuration: 10 * time.Second,
+	}
 }
 
 func (s *service) GetDashboardData(ctx context.Context) (DashboardResponse, error) {
+	s.cacheMu.RLock()
+	if time.Since(s.cachedAt) < s.cacheDuration {
+		resp := s.cachedResp
+		s.cacheMu.RUnlock()
+		return resp, nil
+	}
+	s.cacheMu.RUnlock()
+
 	var (
 		activeCount   int
 		pendingCount  int
@@ -67,7 +83,8 @@ func (s *service) GetDashboardData(ctx context.Context) (DashboardResponse, erro
 		recentTickets = []RecentTicket{}
 	}
 
-	return DashboardResponse{
+	s.cacheMu.Lock()
+	s.cachedResp = DashboardResponse{
 		Metrics: DashboardMetrics{
 			ActiveTickets:    activeCount,
 			PendingDiagnoses: pendingCount,
@@ -75,5 +92,10 @@ func (s *service) GetDashboardData(ctx context.Context) (DashboardResponse, erro
 			ActiveWarranties: warrantyCount,
 		},
 		RecentTickets: recentTickets,
-	}, nil
+	}
+	s.cachedAt = time.Now()
+	resp := s.cachedResp
+	s.cacheMu.Unlock()
+
+	return resp, nil
 }

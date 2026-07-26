@@ -67,7 +67,7 @@ func (r *sqlRepository) GetSalesToday(ctx context.Context) (float64, error) {
 	query, args, err := r.psql.
 		Select("COALESCE(SUM(total_amount), 0)").
 		From("pos_transactions").
-		Where("created_at::date = CURRENT_DATE").
+		Where("created_at >= CURRENT_DATE AND created_at < CURRENT_DATE + INTERVAL '1 day'").
 		ToSql()
 	if err != nil {
 		return 0, err
