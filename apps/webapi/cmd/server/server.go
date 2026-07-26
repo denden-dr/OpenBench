@@ -11,7 +11,9 @@ import (
 	"github.com/denden-dr/OpenBench/config"
 	"github.com/denden-dr/OpenBench/internal/logger"
 	"github.com/gofiber/fiber/v3"
+	"github.com/gofiber/fiber/v3/middleware/compress"
 	"github.com/gofiber/fiber/v3/middleware/cors"
+	"github.com/gofiber/fiber/v3/middleware/helmet"
 	"github.com/gofiber/fiber/v3/middleware/recover"
 )
 
@@ -19,9 +21,17 @@ func newFiberApp(cfg *config.Config) *fiber.App {
 	app := fiber.New(fiber.Config{
 		AppName:      cfg.App.AppName,
 		ErrorHandler: globalErrorHandler,
+		ReadTimeout:  10 * time.Second,
+		WriteTimeout: 15 * time.Second,
+		IdleTimeout:  120 * time.Second,
+		BodyLimit:    4 * 1024 * 1024, // 4MB payload limit
+		ServerHeader: "",
+		ProxyHeader:  fiber.HeaderXForwardedFor,
 	})
 
 	app.Use(recover.New())
+	app.Use(compress.New())
+	app.Use(helmet.New())
 	app.Use(logger.NewMiddleware())
 
 	rawOrigins := strings.Split(cfg.App.AllowedOrigins, ",")
@@ -34,7 +44,7 @@ func newFiberApp(cfg *config.Config) *fiber.App {
 
 	app.Use(cors.New(cors.Config{
 		AllowOrigins:     allowedOrigins,
-		AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "Authorization"},
+		AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "Authorization", "X-Request-ID"},
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"},
 		AllowCredentials: true,
 	}))

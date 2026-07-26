@@ -45,7 +45,6 @@ func main() {
 		slog.Error("failed to connect to database", "error", err)
 		os.Exit(1)
 	}
-	defer db.Close()
 
 	slog.Info("Database connection pool established",
 		slog.Int("max_open_conns", int(cfg.DB.MaxConns)),
@@ -60,7 +59,6 @@ func main() {
 	healthMod := health.NewModule(db)
 
 	authMod, stopAuth := auth.NewModule(db, cfg)
-	defer stopAuth()
 
 	inventoryMod := inventory.NewModule(db)
 
@@ -74,8 +72,21 @@ func main() {
 	app := newFiberApp(cfg)
 
 	registerRoutes(app, cfg, healthMod, authMod, warrantyMod, ticketMod, inventoryMod, posMod, dashboardMod)
+
+	// Start server and block until shutdown signal
 	if err := listenAndServe(ctx, app, cfg.App.Port); err != nil {
 		slog.Error("server runtime error", "error", err)
 	}
+
+	// Sequential deterministic cleanup post HTTP server shutdown
+	slog.Info("Executing background cleanup tasks...")
+	stopAuth()
+
+	slog.Info("Closing database connection pool...")
+	if err := db.Close(); err != nil {
+		slog.Error("error closing database connection pool", "error", err)
+	}
+
+	slog.Info("Application shutdown sequence completed cleanly")
 }
 
