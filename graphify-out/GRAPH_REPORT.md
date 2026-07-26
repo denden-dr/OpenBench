@@ -1,16 +1,16 @@
 # Graph Report - OpenBench  (2026-07-26)
 
 ## Corpus Check
-- 235 files · ~115,893 words
+- 234 files · ~108,982 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 3253 nodes · 6272 edges · 215 communities (145 shown, 70 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 523 edges (avg confidence: 0.81)
+- 3301 nodes · 6325 edges · 228 communities (148 shown, 80 thin omitted)
+- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 526 edges (avg confidence: 0.81)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0611e45c`
+- Built from commit: `3d85f2e2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -138,7 +138,6 @@
 - [[_COMMUNITY_Community 128|Community 128]]
 - [[_COMMUNITY_Community 132|Community 132]]
 - [[_COMMUNITY_Community 133|Community 133]]
-- [[_COMMUNITY_Community 134|Community 134]]
 - [[_COMMUNITY_Community 135|Community 135]]
 - [[_COMMUNITY_Community 136|Community 136]]
 - [[_COMMUNITY_Community 137|Community 137]]
@@ -171,7 +170,6 @@
 - [[_COMMUNITY_Community 164|Community 164]]
 - [[_COMMUNITY_Community 165|Community 165]]
 - [[_COMMUNITY_Community 166|Community 166]]
-- [[_COMMUNITY_Community 167|Community 167]]
 - [[_COMMUNITY_Community 168|Community 168]]
 - [[_COMMUNITY_Community 169|Community 169]]
 - [[_COMMUNITY_Community 170|Community 170]]
@@ -211,12 +209,26 @@
 - [[_COMMUNITY_Community 204|Community 204]]
 - [[_COMMUNITY_Community 205|Community 205]]
 - [[_COMMUNITY_Community 207|Community 207]]
+- [[_COMMUNITY_Community 208|Community 208]]
 - [[_COMMUNITY_Community 209|Community 209]]
 - [[_COMMUNITY_Community 210|Community 210]]
+- [[_COMMUNITY_Community 212|Community 212]]
+- [[_COMMUNITY_Community 213|Community 213]]
+- [[_COMMUNITY_Community 214|Community 214]]
+- [[_COMMUNITY_Community 215|Community 215]]
 - [[_COMMUNITY_Community 216|Community 216]]
 - [[_COMMUNITY_Community 217|Community 217]]
+- [[_COMMUNITY_Community 218|Community 218]]
+- [[_COMMUNITY_Community 219|Community 219]]
+- [[_COMMUNITY_Community 220|Community 220]]
 - [[_COMMUNITY_Community 221|Community 221]]
+- [[_COMMUNITY_Community 222|Community 222]]
 - [[_COMMUNITY_Community 224|Community 224]]
+- [[_COMMUNITY_Community 225|Community 225]]
+- [[_COMMUNITY_Community 226|Community 226]]
+- [[_COMMUNITY_Community 227|Community 227]]
+- [[_COMMUNITY_Community 228|Community 228]]
+- [[_COMMUNITY_Community 229|Community 229]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `Qv` - 75 edges
@@ -294,11 +306,11 @@
 - **Frontend Authentication Tests** — webadmin_loginpage_test, webadmin_protectedroute_test, concept_frontend_auth [EXTRACTED 1.00]
 - **PRD to API Contract Design Flow** — docs_prd, docs_api_contract, concept_service_ticket_domain, concept_warranty_domain, concept_pos_domain, concept_auth_domain [INFERRED 0.85]
 
-## Communities (215 total, 70 thin omitted)
+## Communities (228 total, 80 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.09
-Nodes (21): cn(), CardAction(), CardFooter(), DialogOverlay(), DropdownMenuCheckboxItem(), DropdownMenuContent(), DropdownMenuItem(), DropdownMenuLabel() (+13 more)
+Nodes (19): cn(), CardAction(), CardFooter(), DialogOverlay(), DropdownMenuCheckboxItem(), DropdownMenuContent(), DropdownMenuItem(), DropdownMenuLabel() (+11 more)
 
 ### Community 2 - "Community 2"
 Cohesion: 0.24
@@ -309,36 +321,32 @@ Cohesion: 0.10
 Nodes (27): App(), LoginForm(), LoginFormProps, ProtectedRoute(), ProtectedRouteProps, ThemeProvider(), ThemeProviderProps, ThemeToggle() (+19 more)
 
 ### Community 4 - "Community 4"
-Cohesion: 0.10
-Nodes (21): ed(), jx(), kx(), Lx(), Mx(), Nx(), Ox(), rT() (+13 more)
+Cohesion: 0.08
+Nodes (19): dt(), fr, g_(), gT(), jr(), kb(), kT(), kv() (+11 more)
 
 ### Community 5 - "Community 5"
 Cohesion: 0.05
 Nodes (41): dependencies, axios, @base-ui/react, class-variance-authority, clsx, @fontsource-variable/geist, lucide-react, react (+33 more)
-
-### Community 7 - "Community 7"
-Cohesion: 0.16
-Nodes (15): CreateTicketModal(), TicketDetailsModal(), TicketsTable(), TransactionDetailsModal(), UpdateStatusModal(), formatDate(), useAsync(), useDebounce() (+7 more)
 
 ### Community 8 - "Community 8"
 Cohesion: 0.15
 Nodes (7): sqlCommandRepository, sqlQueryRepository, sqlCommandRepository, GetQuerier(), sqlCommandRepository, sqlCommandRepository, sqlCommandRepository
 
 ### Community 9 - "Community 9"
-Cohesion: 0.18
-Nodes (10): GlobalErrorHandler(), RequireRole, RequireAuth(), RequireRole(), middleware_test, TestRequireRole(), registerRoutes(), SendProblem() (+2 more)
+Cohesion: 0.15
+Nodes (12): GlobalErrorHandler(), RequireRole, RequireAuth(), RequireRole(), middleware_test, generateTestToken(), TestRequireAuth(), TestRequireRole() (+4 more)
 
 ### Community 10 - "Community 10"
-Cohesion: 0.15
-Nodes (13): NewServiceTicket(), TestNewServiceTicket_Invariants(), ErrTicketNotFound ErrInvalidInput, MapToTicketResponse(), Service, validateStatus(), WarrantyGenerator, Decrypt() (+5 more)
+Cohesion: 0.20
+Nodes (11): NewServiceTicket(), TestNewServiceTicket_Invariants(), ErrTicketNotFound ErrInvalidInput, MapToTicketResponse(), Service, Decrypt(), Encrypt(), Crypto Tests (+3 more)
 
 ### Community 11 - "Community 11"
-Cohesion: 0.11
-Nodes (14): TestAuthHandler_Integration(), TestAuthRepository_Integration(), NewTxManager(), TestInventoryHandler_Integration(), TestInventoryRepository_Integration(), TestPosHandler_Integration(), TestPosRepository_Integration(), CleanTable() (+6 more)
+Cohesion: 0.10
+Nodes (18): TestAuthHandler_Integration(), TestAuthRepository_Integration(), NewPostgresDB(), slogAdapter, HealthCheckDetail, TestInventoryHandler_Integration(), TestInventoryRepository_Integration(), TestPosHandler_Integration() (+10 more)
 
 ### Community 12 - "Community 12"
-Cohesion: 0.21
-Nodes (7): CursorMeta, CursorPaginatedResponse, NewCursorPaginatedResponse(), NewCursorPaginatedResponse, ParseCursorPagination(), CursorMeta+CursorPaginatedResponse, MapToClaimListResponse()
+Cohesion: 0.19
+Nodes (8): CursorMeta, CursorPaginatedResponse, NewCursorPaginatedResponse(), NewCursorPaginatedResponse, ParseCursorPagination, ParseCursorPagination(), CursorMeta+CursorPaginatedResponse, MapToClaimListResponse()
 
 ### Community 13 - "Community 13"
 Cohesion: 0.06
@@ -351,6 +359,10 @@ Nodes (24): AdminLayout, OpenBench admin theme system, api (axios instance), set
 ### Community 15 - "Community 15"
 Cohesion: 0.09
 Nodes (21): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+13 more)
+
+### Community 16 - "Community 16"
+Cohesion: 0.25
+Nodes (4): el(), Qa(), tl(), Tr()
 
 ### Community 17 - "Community 17"
 Cohesion: 0.09
@@ -405,8 +417,8 @@ Cohesion: 0.15
 Nodes (3): mockRepository, TestAuthService_Login(), TestAuthService_Refresh()
 
 ### Community 31 - "Community 31"
-Cohesion: 0.18
-Nodes (9): CommandRepository, TestAuthHandler_Integration, NewHandler(), Module, NewModule(), QueryRepository, NewCommandRepository(), NewQueryRepository() (+1 more)
+Cohesion: 0.22
+Nodes (8): CommandRepository, TestAuthHandler_Integration, Module, NewModule(), QueryRepository, NewCommandRepository(), NewQueryRepository(), NewService()
 
 ### Community 32 - "Community 32"
 Cohesion: 0.08
@@ -417,8 +429,8 @@ Cohesion: 0.15
 Nodes (12): devDependencies, @playwright/test, @types/node, typescript, name, private, scripts, test (+4 more)
 
 ### Community 34 - "Community 34"
-Cohesion: 0.14
-Nodes (13): CreateTicketParams, NewServiceTicket, ServiceTicket, ServiceTicketStatus, CleanTable, SetupTestDatabase, CommandRepository, CreateTicketRequest (+5 more)
+Cohesion: 0.13
+Nodes (15): CreateTicketParams, NewServiceTicket, ServiceTicket, ServiceTicketStatus, CleanTable, SetupTestDatabase, CommandRepository, CreateTicketRequest (+7 more)
 
 ### Community 35 - "Community 35"
 Cohesion: 0.22
@@ -434,7 +446,7 @@ Nodes (4): LoginResponse, RefreshResponse, UserProfileResponse, Service
 
 ### Community 38 - "Community 38"
 Cohesion: 0.02
-Nodes (113): _0, a2(), aA, ab, aE(), b0, bb, bc() (+105 more)
+Nodes (118): _0, aA, ab, aE(), av(), b0, bb, bc() (+110 more)
 
 ### Community 39 - "Community 39"
 Cohesion: 0.33
@@ -470,7 +482,7 @@ Nodes (5): AppConfig Struct, AuthConfig Struct, Config Struct (App+DB+Auth), DBC
 
 ### Community 48 - "Community 48"
 Cohesion: 0.03
-Nodes (75): $, Ai(), Ar, bi, _block(), calculate(), Ce, Ci() (+67 more)
+Nodes (73): $, Ai(), Ar, bi, _block(), calculate(), Ce, Ci() (+65 more)
 
 ### Community 49 - "Community 49"
 Cohesion: 0.50
@@ -481,28 +493,28 @@ Cohesion: 0.06
 Nodes (20): CustomCursor(), MagneticButton(), MagneticButtonProps, SmoothScroll(), faqs, mockTickets, navLinks, supportedBrands (+12 more)
 
 ### Community 54 - "Community 54"
-Cohesion: 0.27
-Nodes (10): dv(), gn(), hv(), jr(), kb(), n_(), ti(), uv() (+2 more)
+Cohesion: 0.07
+Nodes (21): a2(), c_(), D0, eA, En(), gl(), h0, k2() (+13 more)
 
 ### Community 55 - "Community 55"
 Cohesion: 0.12
 Nodes (3): cr(), fS, nn
 
 ### Community 56 - "Community 56"
-Cohesion: 0.08
-Nodes (19): UseAsyncOptions, api, ApiErrorDetails, failedQueue, parseApiError(), setupInterceptors(), PlaceholderPageProps, toast (+11 more)
+Cohesion: 0.06
+Nodes (21): ErrorBoundary, Props, State, UseAsyncOptions, api, ApiErrorDetails, failedQueue, parseApiError() (+13 more)
 
 ### Community 57 - "Community 57"
-Cohesion: 0.13
-Nodes (8): d_(), j2(), r_, sl(), z0, c, N, o
+Cohesion: 0.07
+Nodes (21): bv(), d_(), Da, e_(), Er(), fv(), gb(), j2() (+13 more)
 
 ### Community 81 - "Community 81"
 Cohesion: 0.25
-Nodes (3): D0, h0, ld
+Nodes (3): validateStatus(), Ticket→Warranty Cross-Domain Flow, WarrantyGenerator
 
-### Community 89 - "Community 89"
-Cohesion: 0.25
-Nodes (7): axiosError, headers, mockFn, onError, onSuccess, response, { result }
+### Community 90 - "Community 90"
+Cohesion: 0.15
+Nodes (3): de, pe(), ue
 
 ### Community 102 - "Community 102"
 Cohesion: 0.08
@@ -514,7 +526,7 @@ Nodes (9): Warranty DTOs, DTO Mapping Functions, MapToClaimResponse(), MapToWarr
 
 ### Community 104 - "Community 104"
 Cohesion: 0.14
-Nodes (14): 1. Service Tickets (Pencatatan Servis), A. Membuat Tiket Servis Baru, B2. Pencarian Lanjutan Tiket Servis (Advanced Search), B. Mendapatkan Daftar Tiket Servis, C. Mendapatkan Detail Tiket Servis, code:json ({), code:json ({), code:json ({) (+6 more)
+Nodes (14): 1. Service Tickets (Pencatatan Servis), A. Membuat Tiket Servis Baru, B. Mendapatkan Daftar Tiket Servis, C. Mendapatkan Detail Tiket Servis, code:json ({), code:json ({), code:json ({), code:json ({) (+6 more)
 
 ### Community 105 - "Community 105"
 Cohesion: 0.14
@@ -530,31 +542,31 @@ Nodes (12): 1. Ringkasan Eksekutif (Executive Summary), 2. Tujuan & Sasaran (Obj
 
 ### Community 108 - "Community 108"
 Cohesion: 0.06
-Nodes (12): A0, ad, Fa, Ha(), i2(), Jd, Ko(), L0 (+4 more)
+Nodes (15): A0, ad, aT(), b_(), Fa, I0(), i2(), Jd (+7 more)
 
 ### Community 109 - "Community 109"
 Cohesion: 0.28
 Nodes (6): AppConfig, findProjectRoot(), Load(), TestLoad(), TestLoad_Validation(), Config
 
 ### Community 110 - "Community 110"
-Cohesion: 0.07
-Nodes (27): Ah(), bS, cc(), Ec(), Et, gC, hs, iC() (+19 more)
+Cohesion: 0.11
+Nodes (23): Ah(), bS, cc(), Ec(), Et, gC, hs, iC() (+15 more)
 
 ### Community 111 - "Community 111"
 Cohesion: 0.06
 Nodes (30): 📊 1. Hasil Penelusuran Knowledge Graph (Graphify), 🔍 2. Temuan Audit & Rekomendasi Refactoring, 📋 3. Rangkuman Prioritas Matriks Refactoring, code:mermaid (graph TD), code:go (ctx, cancel := context.WithTimeout(c.UserContext(), 2*time.S), code:go (// Contoh pada internal/ticket/module.go), code:go (adminGroup.Get("/profile", func(c fiber.Ctx) error {), code:go (func listenAndServe(app *fiber.App, port string) {) (+22 more)
 
 ### Community 112 - "Community 112"
-Cohesion: 0.16
-Nodes (12): g_(), gT(), kT(), kv(), mv(), pt(), Qo, Tc() (+4 more)
+Cohesion: 0.07
+Nodes (27): cs(), ct, Dr(), ds(), dv(), fc(), hc(), Ho() (+19 more)
 
 ### Community 113 - "Community 113"
 Cohesion: 0.15
 Nodes (13): 5. Authentication (Auth), A. Sign In (Admin Login), B. Refresh Token, C. Sign Out (Logout), code:json ({), code:json ({), code:http (Set-Cookie: access_token=eyJhb...; Path=/; HttpOnly; Secure;), code:json ({) (+5 more)
 
 ### Community 114 - "Community 114"
-Cohesion: 0.12
-Nodes (36): CartPanel(), CartPanelProps, ClaimsQueueTable(), CreateClaimDialog(), EditClaimDialog(), EvaluateClaimDialog(), InventoryTable(), ProductGrid() (+28 more)
+Cohesion: 0.08
+Nodes (53): AdjustStockModalProps, CartPanel(), CartPanelProps, CreateClaimDialog(), CreateTicketModal(), EditClaimDialog(), EditProductModalProps, EvaluateClaimDialog() (+45 more)
 
 ### Community 115 - "Community 115"
 Cohesion: 0.25
@@ -573,11 +585,11 @@ Cohesion: 0.06
 Nodes (44): bool, BM25, detect_domain(), _load_csv(), Lowercase, split, remove punctuation, filter short words, Build BM25 index from documents, Score all documents against query, Load CSV and return list of dicts (+36 more)
 
 ### Community 120 - "Community 120"
-Cohesion: 0.07
-Nodes (38): ClaimsQueueTableProps, CreateClaimDialogProps, EditClaimDialogProps, EvaluateClaimDialogProps, VoidWarrantyDialogProps, WarrantyCheckerPanelProps, GetClaimsParams, warrantyService (+30 more)
+Cohesion: 0.06
+Nodes (42): ClaimsQueueTable(), ClaimsQueueTableProps, CreateClaimDialogProps, EditClaimDialogProps, EvaluateClaimDialogProps, VoidWarrantyDialogProps, WarrantyCheckerPanelProps, ClaimEvalBadge() (+34 more)
 
 ### Community 122 - "Community 122"
-Cohesion: 0.10
+Cohesion: 0.08
 Nodes (6): close(), Mh, moveTo(), show(), zb(), Zy()
 
 ### Community 123 - "Community 123"
@@ -593,12 +605,12 @@ Cohesion: 0.14
 Nodes (11): __, ac(), Ix(), q0(), s_, Sc(), vc(), w_ (+3 more)
 
 ### Community 126 - "Community 126"
-Cohesion: 0.09
-Nodes (13): Eo(), es, Fn(), go(), lt(), Mt(), Nn(), Nt() (+5 more)
+Cohesion: 0.08
+Nodes (11): Eo(), Fn(), go(), lt(), Mt(), po, _r, $s() (+3 more)
 
 ### Community 127 - "Community 127"
-Cohesion: 0.04
-Nodes (48): Ax(), c2(), ct, dl(), Do(), dt(), f_, hl() (+40 more)
+Cohesion: 0.09
+Nodes (20): k_(), l_, ls, nw(), q2(), A, Ce, et (+12 more)
 
 ### Community 132 - "Community 132"
 Cohesion: 0.09
@@ -606,23 +618,19 @@ Nodes (3): pr, X2, y2()
 
 ### Community 133 - "Community 133"
 Cohesion: 0.12
-Nodes (26): u_(), w0(), Wn(), Yo(), ao(), B(), ba(), be() (+18 more)
-
-### Community 134 - "Community 134"
-Cohesion: 0.17
-Nodes (5): ErrorBoundary, Props, State, reloadBtn, reloadMock
+Nodes (26): tf(), ao(), B(), ba(), be(), co(), De(), fi() (+18 more)
 
 ### Community 135 - "Community 135"
 Cohesion: 0.05
 Nodes (36): 1. Ringkasan Arsitektur Testing, 2.1 Go Unit Test (`make test-api`), 2.2 Go Integration Test (`make test-integration`), 2.3 Frontend Unit Test (`cd apps/web-admin && pnpm test`), 2.4 E2E Test (`make test-e2e`), 2. Cara Kerja Masing-masing Lapisan, 3.1 Linting, 3.2 CI/CD (+28 more)
 
 ### Community 136 - "Community 136"
-Cohesion: 0.08
-Nodes (13): bs(), dr, dt(), fa, gs(), ha, pa(), read_buf() (+5 more)
+Cohesion: 0.07
+Nodes (14): bs(), dr, dt(), es, fa, gs(), ha, Nn() (+6 more)
 
 ### Community 138 - "Community 138"
-Cohesion: 0.17
-Nodes (26): af(), ef(), ff(), hf, Ja(), lf(), mt(), nf() (+18 more)
+Cohesion: 0.09
+Nodes (38): af(), ef(), ff(), hf, Ja(), lf(), mt(), nf() (+30 more)
 
 ### Community 139 - "Community 139"
 Cohesion: 0.24
@@ -636,21 +644,17 @@ Nodes (14): 1. Anonymous Inline Endpoint Handler (`/profile`), 2. Hardcoded Rate
 Cohesion: 0.26
 Nodes (3): f0, gs(), xn()
 
-### Community 144 - "Community 144"
-Cohesion: 0.20
-Nodes (3): ge(), me(), mt
-
 ### Community 145 - "Community 145"
 Cohesion: 0.17
 Nodes (5): Module, NewModule(), Repository, NewRepository(), sqlRepository
 
 ### Community 146 - "Community 146"
-Cohesion: 0.07
-Nodes (37): AdjustStockModalProps, EditProductModalProps, InventoryTableProps, ProductGridProps, TransactionDetailsModalProps, TransactionsTableProps, GetProductsParams, GetTransactionsParams (+29 more)
+Cohesion: 0.08
+Nodes (30): TransactionDetailsModalProps, TransactionsTableProps, GetProductsParams, GetTransactionsParams, posService, adjusted, adjustReq, created (+22 more)
 
 ### Community 147 - "Community 147"
-Cohesion: 0.05
-Nodes (9): Bo(), fr, hb(), ii(), It(), Qv, Ri(), y_() (+1 more)
+Cohesion: 0.08
+Nodes (3): Bo(), hb(), Qv
 
 ### Community 148 - "Community 148"
 Cohesion: 0.12
@@ -669,8 +673,12 @@ Cohesion: 0.25
 Nodes (7): code:block1 (Error: expect(locator).toBeVisible() failed), code:yaml (- banner:), code:ts (1  | import { test, expect } from '@playwright/test';), Error details, Instructions, Test info, Test source
 
 ### Community 152 - "Community 152"
-Cohesion: 0.12
-Nodes (5): dE, gE, mE, pE, xb()
+Cohesion: 0.15
+Nodes (3): dE, mE, pE
+
+### Community 153 - "Community 153"
+Cohesion: 0.16
+Nodes (8): TestGlobalErrorHandler_DomainErrors(), Handler, testStruct, BindAndValidate(), init(), BenchmarkValidateStruct(), TestValidateStruct(), ValidateStruct()
 
 ### Community 155 - "Community 155"
 Cohesion: 0.31
@@ -681,24 +689,20 @@ Cohesion: 0.20
 Nodes (3): be, Se(), tt
 
 ### Community 157 - "Community 157"
-Cohesion: 0.27
-Nodes (4): LoginRequest, MessageResponse, SuccessResponse[T], Handler
+Cohesion: 0.21
+Nodes (5): LoginRequest, MessageResponse, SuccessResponse[T], Handler, NewHandler()
 
 ### Community 158 - "Community 158"
-Cohesion: 0.09
-Nodes (20): TxManager, Migration: warranties+claims tables, Migration: evaluation columns, Ticket Service, Ticket Service Test Mocks, WarrantyGenerator Interface, Ticket→Warranty Cross-Domain Flow, Warranty Claim Lifecycle Workflow (+12 more)
+Cohesion: 0.15
+Nodes (11): Migration: warranties+claims tables, ErrWarrantyNotFound ErrClaimNotFound ErrWarrantyNotActive ErrInvalidInput, Module, Warranty CommandRepository, Warranty QueryRepository, Service, Warranty Auto-Expire Pattern, validateCreateClaim() (+3 more)
 
 ### Community 159 - "Community 159"
 Cohesion: 0.05
 Nodes (43): Accessibility, Available Domains, Available Stacks, code:bash (python3 --version || python --version), code:bash (python3 skills/ui-ux-pro-max/scripts/search.py "<keyword>" -), code:bash (python3 skills/ui-ux-pro-max/scripts/search.py "beauty spa w), code:bash (# Get UX guidelines for animation and accessibility), code:bash (python3 skills/ui-ux-pro-max/scripts/search.py "layout respo) (+35 more)
 
-### Community 160 - "Community 160"
-Cohesion: 0.17
-Nodes (3): nA, pS(), uc
-
 ### Community 161 - "Community 161"
-Cohesion: 0.14
-Nodes (6): Ba, el(), isShowing(), tl(), Tr(), yh()
+Cohesion: 0.15
+Nodes (4): Ba, isShowing(), wA(), yh()
 
 ### Community 163 - "Community 163"
 Cohesion: 0.21
@@ -724,17 +728,17 @@ Nodes (4): CommandRepository, QueryRepository, prefixColumns(), sqlQueryReposito
 Cohesion: 0.12
 Nodes (16): API routes (`cmd/server/routes.go`), Backend Architecture, Commands, Config, E2E Testing, Frontend, Go Testing, graphify (+8 more)
 
-### Community 175 - "Community 175"
-Cohesion: 0.33
-Nodes (4): Creator, GenerateTicketNumber(), NewCreator(), NewModule()
-
 ### Community 176 - "Community 176"
-Cohesion: 0.06
-Nodes (26): $2(), B2(), bE(), Ch(), Cx(), e2, eE(), ev() (+18 more)
+Cohesion: 0.08
+Nodes (20): $2(), Ax(), B2(), bE(), Ch(), e2, eE(), hd() (+12 more)
+
+### Community 177 - "Community 177"
+Cohesion: 0.17
+Nodes (11): toast, ToastItem, ToastState, ToastType, useToastStore, confirmBtn, deleteButtons, mockProducts (+3 more)
 
 ### Community 178 - "Community 178"
-Cohesion: 0.15
-Nodes (10): NewMiddleware(), BenchmarkNewMiddleware(), TestNewMiddleware(), TestNewMiddleware_ExistingRequestID(), main(), listenAndServe(), newFiberApp(), Generator (+2 more)
+Cohesion: 0.47
+Nodes (4): NewMiddleware(), BenchmarkNewMiddleware(), TestNewMiddleware(), TestNewMiddleware_ExistingRequestID()
 
 ### Community 179 - "Community 179"
 Cohesion: 0.47
@@ -748,13 +752,9 @@ Nodes (6): DBQuerier, sqlTxManager, ExtractTx(), InjectTx(), sqlTxManager, txKey
 Cohesion: 0.16
 Nodes (7): NewHealthHandler(), TestHealthCheckPublic(), TestLivenessCheck(), TestReadinessCheck_NilDB(), HealthHandler, Module, NewModule()
 
-### Community 183 - "Community 183"
-Cohesion: 0.33
-Nodes (3): generateTestToken(), TestRequireAuth(), mockQueryRepo
-
 ### Community 184 - "Community 184"
-Cohesion: 0.09
-Nodes (39): al(), as(), av(), bd(), Bh(), cs(), cv, Dr() (+31 more)
+Cohesion: 0.12
+Nodes (13): as(), bd(), Hi(), Ib(), Ka(), nA, pS(), qS() (+5 more)
 
 ### Community 186 - "Community 186"
 Cohesion: 0.17
@@ -765,8 +765,8 @@ Cohesion: 0.60
 Nodes (3): test-e2e.sh script, wait_for_postgres(), wait_for_webapi()
 
 ### Community 188 - "Community 188"
-Cohesion: 0.12
-Nodes (14): NewPostgresDB(), slogAdapter, HealthCheckDetail, ContextHandler, contextKey, InitLogger, InitLogger(), middleware_test (+6 more)
+Cohesion: 0.18
+Nodes (11): ContextHandler, contextKey, InitLogger, InitLogger(), middleware_test, NewMiddleware, RequestIDKey, main() (+3 more)
 
 ### Community 189 - "Community 189"
 Cohesion: 0.14
@@ -788,61 +788,81 @@ Nodes (13): 1. Non-Idempotent Product Seeding (Risiko Duplikasi Data), 2. Absens
 Cohesion: 0.67
 Nodes (3): Config Loading Tests, Viper+Godotenv Config Loader, Project Root Finder
 
-### Community 196 - "Community 196"
-Cohesion: 0.40
-Nodes (3): MapToTicketSummaryResponse(), DefaultLimit MaxLimit, ParseCursorPagination
-
 ### Community 199 - "Community 199"
-Cohesion: 0.08
-Nodes (18): aT(), b_(), bv(), e_(), Er(), fl(), I0(), os() (+10 more)
-
-### Community 201 - "Community 201"
 Cohesion: 0.20
-Nodes (3): de, he, pe()
+Nodes (4): oT(), Sr(), sS(), ys()
 
-### Community 205 - "Community 205"
-Cohesion: 0.67
-Nodes (3): code:json ({), code:json ({), F. Emergency Edit Tiket Servis
+### Community 208 - "Community 208"
+Cohesion: 0.10
+Nodes (17): ed(), Gx(), jx(), kx(), Lx(), Mx(), Nx(), Ox() (+9 more)
 
 ### Community 210 - "Community 210"
-Cohesion: 0.10
-Nodes (16): TestGlobalErrorHandler_DomainErrors(), ChangeStatusRequest, EmergencyUpdateTicketRequest, Handler, MapToTicketResponse, TicketResponse, TicketSearchRequest, TicketStatusResponse (+8 more)
+Cohesion: 0.29
+Nodes (6): ChangeStatusRequest, EmergencyUpdateTicketRequest, TicketSearchRequest, TicketStatusResponse, TicketSummaryResponse, UpdateTicketRequest
+
+### Community 212 - "Community 212"
+Cohesion: 0.20
+Nodes (9): code:block1 (Test timeout of 30000ms exceeded.), code:block2 (Error: locator.click: Test timeout of 30000ms exceeded.), code:yaml (- generic [ref=e3]:), code:ts (1  | import { test, expect } from '@playwright/test';), Error details, Instructions, Page snapshot, Test info (+1 more)
+
+### Community 213 - "Community 213"
+Cohesion: 0.20
+Nodes (9): code:block1 (Test timeout of 30000ms exceeded.), code:block2 (Error: locator.click: Test timeout of 30000ms exceeded.), code:yaml (- generic [ref=e3]:), code:ts (1  | import { test, expect } from '@playwright/test';), Error details, Instructions, Page snapshot, Test info (+1 more)
+
+### Community 214 - "Community 214"
+Cohesion: 0.22
+Nodes (8): code:block1 (Error: expect(locator).not.toBeVisible() failed), code:yaml (- generic [ref=e1]:), code:ts (1  | import { test, expect } from '@playwright/test';), Error details, Instructions, Page snapshot, Test info, Test source
+
+### Community 215 - "Community 215"
+Cohesion: 0.22
+Nodes (8): code:block1 (Error: expect(locator).not.toBeVisible() failed), code:yaml (- generic [ref=e1]:), code:ts (1  | import { test, expect } from '@playwright/test';), Error details, Instructions, Page snapshot, Test info, Test source
 
 ### Community 216 - "Community 216"
 Cohesion: 0.06
-Nodes (29): Ar, br(), bT(), dc(), Dh(), fE(), fv(), gb() (+21 more)
+Nodes (41): al(), br(), bT(), dc(), Dh(), fE(), fl(), gh (+33 more)
 
 ### Community 217 - "Community 217"
 Cohesion: 0.24
 Nodes (5): gv(), Nb(), sd, tt, yv()
 
+### Community 218 - "Community 218"
+Cohesion: 0.22
+Nodes (8): TxManager, Migration: evaluation columns, Ticket Service, Ticket Service Test Mocks, WarrantyGenerator Interface, Warranty Claim Lifecycle Workflow, Claim Summary Join Pattern, validateEvaluateClaim()
+
 ### Community 221 - "Community 221"
 Cohesion: 0.67
 Nodes (3): code:json ({), code:json ({), E. Memperbarui Detail Tiket Servis
+
+### Community 222 - "Community 222"
+Cohesion: 0.11
+Nodes (12): NewTxManager(), main(), listenAndServe(), newFiberApp(), NewCreator(), fakeWarrantyGenerator, TestTicketHandler_Integration(), NewModule() (+4 more)
 
 ### Community 224 - "Community 224"
 Cohesion: 0.20
 Nodes (9): 1. Generic Request Binding & Validation Helper (DRY Principle), 2. Header Order RFC 7807 (`internal/utils/problem.go`), 3. Active Context Logging pada Database Retry (`internal/database/postgres.go`), code:go (func BindAndValidate[T any](c fiber.Ctx) (T, error) {), code:go (c.Set("Content-Type", "application/problem+json")), 📌 Deskripsi Singkat, 🎯 Isu yang Ditangani, 🛠️ Refactoring Plan: Utils, DRY Handlers & RFC 7807 Headers (+1 more)
 
+### Community 228 - "Community 228"
+Cohesion: 0.67
+Nodes (3): B2. Pencarian Lanjutan Tiket Servis (Advanced Search), code:json ({), code:json ({)
+
 ## Knowledge Gaps
-- **713 isolated node(s):** `env`, `name`, `port`, `allowed_origins`, `max_conns` (+708 more)
+- **734 isolated node(s):** `env`, `name`, `port`, `allowed_origins`, `max_conns` (+729 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **70 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **80 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `New()` connect `Community 24` to `Community 37`, `Community 39`, `Community 9`, `Community 170`, `Community 11`, `Community 10`, `Community 109`, `Community 178`, `Community 210`, `Community 19`, `Community 21`, `Community 22`, `Community 155`, `Community 188`, `Community 29`, `Community 158`?**
-  _High betweenness centrality (0.022) - this node is a cross-community bridge._
-- **Why does `Qv` connect `Community 147` to `Community 160`, `Community 161`, `Community 1`, `Community 65`, `Community 38`, `Community 137`, `Community 184`, `Community 122`, `Community 216`?**
-  _High betweenness centrality (0.013) - this node is a cross-community bridge._
-- **Why does `G()` connect `Community 133` to `Community 1`, `Community 4`, `Community 38`, `Community 199`, `Community 136`, `Community 138`, `Community 110`, `Community 48`, `Community 216`, `Community 184`?**
+- **Why does `New()` connect `Community 24` to `Community 37`, `Community 39`, `Community 158`, `Community 9`, `Community 170`, `Community 11`, `Community 10`, `Community 109`, `Community 81`, `Community 178`, `Community 19`, `Community 21`, `Community 22`, `Community 153`, `Community 155`, `Community 188`, `Community 29`, `Community 222`?**
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._
+- **Why does `Qv` connect `Community 147` to `Community 1`, `Community 223`, `Community 38`, `Community 137`, `Community 204`, `Community 184`, `Community 89`, `Community 122`, `Community 216`?**
+  _High betweenness centrality (0.014) - this node is a cross-community bridge._
+- **Why does `G()` connect `Community 133` to `Community 1`, `Community 38`, `Community 136`, `Community 138`, `Community 110`, `Community 48`, `Community 208`, `Community 112`, `Community 216`, `Community 57`?**
   _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **Are the 51 inferred relationships involving `New()` (e.g. with `SeedDefaultAdmin()` and `SeedDefaultProducts()`) actually correct?**
   _`New()` has 51 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 12 inferred relationships involving `mt()` (e.g. with `P` and `e`) actually correct?**
+- **Are the 12 inferred relationships involving `mt()` (e.g. with `e` and `r`) actually correct?**
   _`mt()` has 12 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `env`, `name`, `port` to the rest of the system?**
-  _740 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _761 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.08571428571428572 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0928030303030303 - nodes in this community are weakly interconnected._
