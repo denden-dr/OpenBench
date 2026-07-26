@@ -15,6 +15,7 @@ import (
 	"github.com/gofiber/fiber/v3/middleware/cors"
 	"github.com/gofiber/fiber/v3/middleware/helmet"
 	"github.com/gofiber/fiber/v3/middleware/recover"
+	"github.com/goccy/go-json"
 )
 
 func newFiberApp(cfg *config.Config) *fiber.App {
@@ -27,6 +28,8 @@ func newFiberApp(cfg *config.Config) *fiber.App {
 		BodyLimit:    4 * 1024 * 1024, // 4MB payload limit
 		ServerHeader: "",
 		ProxyHeader:  fiber.HeaderXForwardedFor,
+		JSONEncoder:  json.Marshal,
+		JSONDecoder:  json.Unmarshal,
 	})
 
 	app.Use(recover.New())
