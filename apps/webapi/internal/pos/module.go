@@ -2,7 +2,6 @@ package pos
 
 import (
 	"github.com/denden-dr/OpenBench/internal/database"
-	"github.com/denden-dr/OpenBench/internal/inventory"
 	"github.com/jmoiron/sqlx"
 )
 
@@ -15,13 +14,13 @@ type Module struct {
 // NewModule initializes the pos domain components from database and cross-domain dependencies.
 func NewModule(
 	db *sqlx.DB,
-	invQR inventory.QueryRepository,
-	invCR inventory.CommandRepository,
+	invReader InventoryProductReader,
+	invWriter InventoryStockWriter,
 	txManager database.TxManager,
 ) Module {
 	qr := NewQueryRepository(db)
 	cr := NewCommandRepository(db)
-	svc := NewService(qr, cr, invQR, invCR, txManager)
+	svc := NewService(qr, cr, invReader, invWriter, txManager)
 
 	return Module{
 		Handler: NewHandler(svc),
