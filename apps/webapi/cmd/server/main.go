@@ -11,7 +11,6 @@ import (
 	"github.com/denden-dr/OpenBench/internal/auth"
 	"github.com/denden-dr/OpenBench/internal/dashboard"
 	"github.com/denden-dr/OpenBench/internal/database"
-	"github.com/denden-dr/OpenBench/internal/events"
 	"github.com/denden-dr/OpenBench/internal/health"
 	"github.com/denden-dr/OpenBench/internal/inventory"
 	"github.com/denden-dr/OpenBench/internal/logger"
@@ -55,9 +54,6 @@ func main() {
 		slog.Duration("max_conn_idle_time", cfg.DB.MaxConnIdleTime),
 	)
 
-	eventBus := events.NewAsyncEventBus(100)
-	defer eventBus.Close()
-
 	txManager := database.NewTxManager(db)
 
 	// Wire Domain Modules
@@ -70,7 +66,7 @@ func main() {
 
 	ticketCreator := ticket.NewCreator(ticket.NewQueryRepository(db), ticket.NewCommandRepository(db))
 	warrantyMod := warranty.NewModule(db, txManager, ticketCreator)
-	ticketMod := ticket.NewModule(db, txManager, warrantyMod.Generator, eventBus, cfg.App.EncryptionKey)
+	ticketMod := ticket.NewModule(db, txManager, warrantyMod.Generator, cfg.App.EncryptionKey)
 
 	posMod := pos.NewModule(db, inventoryMod.QueryRepo, inventoryMod.CommandRepo, txManager)
 	dashboardMod := dashboard.NewModule(db)
