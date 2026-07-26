@@ -2,7 +2,6 @@ package ticket
 
 import (
 	"github.com/denden-dr/OpenBench/internal/database"
-	"github.com/denden-dr/OpenBench/internal/events"
 	"github.com/jmoiron/sqlx"
 )
 
@@ -18,13 +17,12 @@ func NewModule(
 	db *sqlx.DB,
 	txManager database.TxManager,
 	warrantyGen WarrantyGenerator,
-	eventBus events.EventBus,
 	encryptionKey string,
 ) Module {
 	qr := NewQueryRepository(db)
 	cr := NewCommandRepository(db)
 	creator := NewCreator(qr, cr)
-	svc := NewService(qr, cr, txManager, warrantyGen, eventBus, encryptionKey)
+	svc := NewService(qr, cr, txManager, warrantyGen, encryptionKey)
 
 	return Module{
 		Handler: NewHandler(svc),

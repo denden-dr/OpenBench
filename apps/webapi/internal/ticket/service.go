@@ -6,7 +6,6 @@ import (
 	"fmt"
 
 	"github.com/denden-dr/OpenBench/internal/database"
-	"github.com/denden-dr/OpenBench/internal/events"
 	"github.com/denden-dr/OpenBench/internal/models"
 	"github.com/denden-dr/OpenBench/internal/utils"
 	"log/slog"
@@ -36,7 +35,6 @@ type service struct {
 	commandRepo   CommandRepository
 	txManager     database.TxManager
 	warrantyGen   WarrantyGenerator
-	eventBus      events.EventBus
 	encryptionKey string
 }
 
@@ -45,7 +43,6 @@ func NewService(
 	commandRepo CommandRepository,
 	txManager database.TxManager,
 	warrantyGen WarrantyGenerator,
-	eventBus events.EventBus,
 	encryptionKey string,
 ) Service {
 	return &service{
@@ -53,7 +50,6 @@ func NewService(
 		commandRepo:   commandRepo,
 		txManager:     txManager,
 		warrantyGen:   warrantyGen,
-		eventBus:      eventBus,
 		encryptionKey: encryptionKey,
 	}
 }

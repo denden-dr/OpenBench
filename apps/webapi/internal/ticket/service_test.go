@@ -6,7 +6,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/denden-dr/OpenBench/internal/events"
 	"github.com/denden-dr/OpenBench/internal/models"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -51,18 +50,7 @@ func (m *mockRepository) Update(ctx context.Context, t *models.ServiceTicket) er
 	return args.Error(0)
 }
 
-type mockEventBus struct {
-	mock.Mock
-}
 
-func (m *mockEventBus) Publish(ctx context.Context, event events.Event) error {
-	args := m.Called(ctx, event)
-	return args.Error(0)
-}
-
-func (m *mockEventBus) Subscribe(eventType events.EventType, handler events.EventHandler) {
-	m.Called(eventType, handler)
-}
 
 type mockWarrantyGenerator struct {
 	mock.Mock
@@ -175,7 +163,6 @@ func TestService_CreateTicket(t *testing.T) {
 			must := require.New(t)
 
 			repo := &mockRepository{}
-			bus := &mockEventBus{}
 			wgen := &mockWarrantyGenerator{}
 			if tt.expectedErr != nil {
 				if tt.mockErr != nil {
@@ -184,7 +171,7 @@ func TestService_CreateTicket(t *testing.T) {
 			} else {
 				repo.On("Create", mock.Anything, mock.AnythingOfType("*models.ServiceTicket")).Return(nil)
 			}
-			svc := NewService(repo, repo, &mockTxManager{}, wgen, bus, "this_is_a_secret_key_32_chars_ok")
+			svc := NewService(repo, repo, &mockTxManager{}, wgen, "this_is_a_secret_key_32_chars_ok")
 
 			res, err := svc.CreateTicket(context.Background(), tt.req)
 			if tt.expectedErr != nil {
@@ -199,7 +186,6 @@ func TestService_CreateTicket(t *testing.T) {
 				is.Equal(tt.req.CustomerName, res.CustomerName)
 			}
 			repo.AssertExpectations(t)
-			bus.AssertExpectations(t)
 			wgen.AssertExpectations(t)
 		})
 	}
@@ -211,7 +197,7 @@ func TestService_UpdateTicketStatus(t *testing.T) {
 		name        string
 		ticketID    string
 		req         ChangeStatusRequest
-		setupMock   func(repo *mockRepository, bus *mockEventBus, wgen *mockWarrantyGenerator)
+		setupMock   func(repo *mockRepository, wgen *mockWarrantyGenerator)
 		expectedErr error
 		checkStatus models.ServiceTicketStatus
 	}{
@@ -221,7 +207,7 @@ func TestService_UpdateTicketStatus(t *testing.T) {
 			req: ChangeStatusRequest{
 				Status: models.StatusRepairing,
 			},
-			setupMock: func(repo *mockRepository, bus *mockEventBus, wgen *mockWarrantyGenerator) {
+			setupMock: func(repo *mockRepository, wgen *mockWarrantyGenerator) {
 				repo.On("FindByID", mock.Anything, "ticket-1").Return(&models.ServiceTicket{
 					ID:           "ticket-1",
 					TicketNumber: "TKT-20260708-ABCD",
@@ -241,7 +227,7 @@ func TestService_UpdateTicketStatus(t *testing.T) {
 			req: ChangeStatusRequest{
 				Status: models.StatusCompleted,
 			},
-			setupMock: func(repo *mockRepository, bus *mockEventBus, wgen *mockWarrantyGenerator) {
+			setupMock: func(repo *mockRepository, wgen *mockWarrantyGenerator) {
 				repo.On("FindByID", mock.Anything, "ticket-2").Return(&models.ServiceTicket{
 					ID:           "ticket-2",
 					TicketNumber: "TKT-20260708-WARR",
@@ -262,7 +248,7 @@ func TestService_UpdateTicketStatus(t *testing.T) {
 			req: ChangeStatusRequest{
 				Status: models.StatusRepairing,
 			},
-			setupMock: func(repo *mockRepository, bus *mockEventBus, wgen *mockWarrantyGenerator) {
+			setupMock: func(repo *mockRepository, wgen *mockWarrantyGenerator) {
 				repo.On("FindByID", mock.Anything, "non-existent").Return(nil, nil)
 			},
 			expectedErr: ErrTicketNotFound,
@@ -273,7 +259,7 @@ func TestService_UpdateTicketStatus(t *testing.T) {
 			req: ChangeStatusRequest{
 				Status: models.StatusReceived,
 			},
-			setupMock: func(repo *mockRepository, bus *mockEventBus, wgen *mockWarrantyGenerator) {
+			setupMock: func(repo *mockRepository, wgen *mockWarrantyGenerator) {
 				repo.On("FindByID", mock.Anything, "ticket-1").Return(&models.ServiceTicket{
 					ID:           "ticket-1",
 					TicketNumber: "TKT-20260708-ABCD",
@@ -289,7 +275,7 @@ func TestService_UpdateTicketStatus(t *testing.T) {
 			req: ChangeStatusRequest{
 				Status: "",
 			},
-			setupMock:   func(repo *mockRepository, bus *mockEventBus, wgen *mockWarrantyGenerator) {},
+			setupMock:   func(repo *mockRepository, wgen *mockWarrantyGenerator) {},
 			expectedErr: ErrInvalidInput,
 		},
 		{
@@ -298,7 +284,7 @@ func TestService_UpdateTicketStatus(t *testing.T) {
 			req: ChangeStatusRequest{
 				Status: "INVALID_STATUS",
 			},
-			setupMock:   func(repo *mockRepository, bus *mockEventBus, wgen *mockWarrantyGenerator) {},
+			setupMock:   func(repo *mockRepository, wgen *mockWarrantyGenerator) {},
 			expectedErr: ErrInvalidInput,
 		},
 	}
@@ -309,10 +295,9 @@ func TestService_UpdateTicketStatus(t *testing.T) {
 			must := require.New(t)
 
 			repo := &mockRepository{}
-			bus := &mockEventBus{}
 			wgen := &mockWarrantyGenerator{}
-			tt.setupMock(repo, bus, wgen)
-			svc := NewService(repo, repo, &mockTxManager{}, wgen, bus, "this_is_a_secret_key_32_chars_ok")
+			tt.setupMock(repo, wgen)
+			svc := NewService(repo, repo, &mockTxManager{}, wgen, "this_is_a_secret_key_32_chars_ok")
 
 			res, err := svc.UpdateTicketStatus(context.Background(), tt.ticketID, tt.req)
 			if tt.expectedErr != nil {
@@ -324,7 +309,6 @@ func TestService_UpdateTicketStatus(t *testing.T) {
 				is.Equal(tt.checkStatus, res.Status)
 			}
 			repo.AssertExpectations(t)
-			bus.AssertExpectations(t)
 			wgen.AssertExpectations(t)
 		})
 	}
@@ -344,7 +328,7 @@ func TestService_UpdateTicketDetails(t *testing.T) {
 		name        string
 		ticketID    string
 		req         UpdateTicketRequest
-		setupMock   func(repo *mockRepository, bus *mockEventBus, wgen *mockWarrantyGenerator)
+		setupMock   func(repo *mockRepository, wgen *mockWarrantyGenerator)
 		expectedErr error
 	}{
 		{
@@ -359,7 +343,7 @@ func TestService_UpdateTicketDetails(t *testing.T) {
 				WarrantyDays:     60,
 				Notes:            "LCD Original",
 			},
-			setupMock: func(repo *mockRepository, bus *mockEventBus, wgen *mockWarrantyGenerator) {
+			setupMock: func(repo *mockRepository, wgen *mockWarrantyGenerator) {
 				repo.On("FindByID", mock.Anything, "ticket-1").Return(existingTicket, nil)
 				repo.On("Update", mock.Anything, mock.MatchedBy(func(t *models.ServiceTicket) bool {
 					return t.CustomerName == "Budi Santoso Baru" &&
@@ -380,7 +364,7 @@ func TestService_UpdateTicketDetails(t *testing.T) {
 				CustomerPhone:    "081234567899",
 				IssueDescription: "Layar pecah",
 			},
-			setupMock:   func(repo *mockRepository, bus *mockEventBus, wgen *mockWarrantyGenerator) {},
+			setupMock:   func(repo *mockRepository, wgen *mockWarrantyGenerator) {},
 			expectedErr: ErrInvalidInput,
 		},
 		{
@@ -391,7 +375,7 @@ func TestService_UpdateTicketDetails(t *testing.T) {
 				CustomerPhone:    "081234567899",
 				IssueDescription: "Layar pecah",
 			},
-			setupMock: func(repo *mockRepository, bus *mockEventBus, wgen *mockWarrantyGenerator) {
+			setupMock: func(repo *mockRepository, wgen *mockWarrantyGenerator) {
 				repo.On("FindByID", mock.Anything, "non-existent").Return(nil, nil)
 			},
 			expectedErr: ErrTicketNotFound,
@@ -404,10 +388,9 @@ func TestService_UpdateTicketDetails(t *testing.T) {
 			must := require.New(t)
 
 			repo := &mockRepository{}
-			bus := &mockEventBus{}
 			wgen := &mockWarrantyGenerator{}
-			tt.setupMock(repo, bus, wgen)
-			svc := NewService(repo, repo, &mockTxManager{}, wgen, bus, "this_is_a_secret_key_32_chars_ok")
+			tt.setupMock(repo, wgen)
+			svc := NewService(repo, repo, &mockTxManager{}, wgen, "this_is_a_secret_key_32_chars_ok")
 
 			res, err := svc.UpdateTicketDetails(context.Background(), tt.ticketID, tt.req)
 			if tt.expectedErr != nil {
@@ -424,7 +407,6 @@ func TestService_UpdateTicketDetails(t *testing.T) {
 				is.Equal(tt.req.Notes, *res.Notes)
 			}
 			repo.AssertExpectations(t)
-			bus.AssertExpectations(t)
 			wgen.AssertExpectations(t)
 		})
 	}
@@ -447,7 +429,7 @@ func TestService_EmergencyUpdateTicket(t *testing.T) {
 		name        string
 		ticketID    string
 		req         EmergencyUpdateTicketRequest
-		setupMock   func(repo *mockRepository, bus *mockEventBus, wgen *mockWarrantyGenerator)
+		setupMock   func(repo *mockRepository, wgen *mockWarrantyGenerator)
 		expectedErr error
 	}{
 		{
@@ -466,7 +448,7 @@ func TestService_EmergencyUpdateTicket(t *testing.T) {
 				WarrantyDays:     90,
 				Notes:            "LCD Original Apple",
 			},
-			setupMock: func(repo *mockRepository, bus *mockEventBus, wgen *mockWarrantyGenerator) {
+			setupMock: func(repo *mockRepository, wgen *mockWarrantyGenerator) {
 				repo.On("FindByID", mock.Anything, "ticket-1").Return(existingTicket, nil)
 				repo.On("Update", mock.Anything, mock.MatchedBy(func(t *models.ServiceTicket) bool {
 					return t.DeviceBrand == "Apple" &&
@@ -488,7 +470,7 @@ func TestService_EmergencyUpdateTicket(t *testing.T) {
 				Status:           "",
 				IssueDescription: "Layar pecah",
 			},
-			setupMock:   func(repo *mockRepository, bus *mockEventBus, wgen *mockWarrantyGenerator) {},
+			setupMock:   func(repo *mockRepository, wgen *mockWarrantyGenerator) {},
 			expectedErr: ErrInvalidInput,
 		},
 	}
@@ -499,10 +481,9 @@ func TestService_EmergencyUpdateTicket(t *testing.T) {
 			must := require.New(t)
 
 			repo := &mockRepository{}
-			bus := &mockEventBus{}
 			wgen := &mockWarrantyGenerator{}
-			tt.setupMock(repo, bus, wgen)
-			svc := NewService(repo, repo, &mockTxManager{}, wgen, bus, "this_is_a_secret_key_32_chars_ok")
+			tt.setupMock(repo, wgen)
+			svc := NewService(repo, repo, &mockTxManager{}, wgen, "this_is_a_secret_key_32_chars_ok")
 
 			res, err := svc.EmergencyUpdateTicket(context.Background(), tt.ticketID, tt.req)
 			if tt.expectedErr != nil {
@@ -516,7 +497,6 @@ func TestService_EmergencyUpdateTicket(t *testing.T) {
 				is.Equal(tt.req.Status, res.Status)
 			}
 			repo.AssertExpectations(t)
-			bus.AssertExpectations(t)
 			wgen.AssertExpectations(t)
 		})
 	}
@@ -547,32 +527,28 @@ func TestService_GetTicketSummariesAndByID(t *testing.T) {
 		must := require.New(t)
 
 		repo := &mockRepository{}
-		bus := &mockEventBus{}
 		wgen := &mockWarrantyGenerator{}
 		repo.On("FindByID", mock.Anything, "ticket-1").Return(ticket1, nil)
-		svc := NewService(repo, repo, &mockTxManager{}, wgen, bus, "this_is_a_secret_key_32_chars_ok")
+		svc := NewService(repo, repo, &mockTxManager{}, wgen, "this_is_a_secret_key_32_chars_ok")
 
 		res, err := svc.GetTicketByID(context.Background(), "ticket-1")
 		must.NoError(err)
 		must.NotNil(res)
 		is.Equal(ticket1.TicketNumber, res.TicketNumber)
 		repo.AssertExpectations(t)
-		bus.AssertExpectations(t)
 	})
 
 	t.Run("Get Ticket By ID - Not Found", func(t *testing.T) {
 		is := assert.New(t)
 
 		repo := &mockRepository{}
-		bus := &mockEventBus{}
 		wgen := &mockWarrantyGenerator{}
 		repo.On("FindByID", mock.Anything, "non-existent").Return(nil, nil)
-		svc := NewService(repo, repo, &mockTxManager{}, wgen, bus, "this_is_a_secret_key_32_chars_ok")
+		svc := NewService(repo, repo, &mockTxManager{}, wgen, "this_is_a_secret_key_32_chars_ok")
 
 		_, err := svc.GetTicketByID(context.Background(), "non-existent")
 		is.ErrorIs(err, ErrTicketNotFound)
 		repo.AssertExpectations(t)
-		bus.AssertExpectations(t)
 	})
 
 	t.Run("Get Tickets - Filter Status", func(t *testing.T) {
@@ -580,10 +556,9 @@ func TestService_GetTicketSummariesAndByID(t *testing.T) {
 		must := require.New(t)
 
 		repo := &mockRepository{}
-		bus := &mockEventBus{}
 		wgen := &mockWarrantyGenerator{}
 		repo.On("FindAll", mock.Anything, "REPAIRING", "", 10, "").Return([]models.ServiceTicket{*ticket2}, "next-cursor-123", nil)
-		svc := NewService(repo, repo, &mockTxManager{}, wgen, bus, "this_is_a_secret_key_32_chars_ok")
+		svc := NewService(repo, repo, &mockTxManager{}, wgen, "this_is_a_secret_key_32_chars_ok")
 
 		res, nextCursor, err := svc.GetTicketSummaries(context.Background(), "REPAIRING", "", 10, "")
 		must.NoError(err)
@@ -591,7 +566,6 @@ func TestService_GetTicketSummariesAndByID(t *testing.T) {
 		must.Len(res, 1)
 		is.Equal("ticket-2", res[0].TicketID)
 		repo.AssertExpectations(t)
-		bus.AssertExpectations(t)
 	})
 
 	t.Run("Get Tickets - Search Query", func(t *testing.T) {
@@ -599,10 +573,9 @@ func TestService_GetTicketSummariesAndByID(t *testing.T) {
 		must := require.New(t)
 
 		repo := &mockRepository{}
-		bus := &mockEventBus{}
 		wgen := &mockWarrantyGenerator{}
 		repo.On("FindAll", mock.Anything, "", "Joko", 10, "").Return([]models.ServiceTicket{*ticket2}, "", nil)
-		svc := NewService(repo, repo, &mockTxManager{}, wgen, bus, "this_is_a_secret_key_32_chars_ok")
+		svc := NewService(repo, repo, &mockTxManager{}, wgen, "this_is_a_secret_key_32_chars_ok")
 
 		res, nextCursor, err := svc.GetTicketSummaries(context.Background(), "", "Joko", 10, "")
 		must.NoError(err)
@@ -610,7 +583,6 @@ func TestService_GetTicketSummariesAndByID(t *testing.T) {
 		must.Len(res, 1)
 		is.Equal("Joko Widodo", res[0].CustomerName)
 		repo.AssertExpectations(t)
-		bus.AssertExpectations(t)
 	})
 }
 
@@ -630,7 +602,6 @@ func TestService_SearchTicketSummaries(t *testing.T) {
 		must := require.New(t)
 
 		repo := &mockRepository{}
-		bus := &mockEventBus{}
 		wgen := &mockWarrantyGenerator{}
 		req := TicketSearchRequest{
 			Search: "Samsung",
@@ -638,7 +609,7 @@ func TestService_SearchTicketSummaries(t *testing.T) {
 			Cursor: "",
 		}
 		repo.On("Search", mock.Anything, req).Return([]models.ServiceTicket{*ticket1}, "next-cursor-456", nil)
-		svc := NewService(repo, repo, &mockTxManager{}, wgen, bus, "this_is_a_secret_key_32_chars_ok")
+		svc := NewService(repo, repo, &mockTxManager{}, wgen, "this_is_a_secret_key_32_chars_ok")
 
 		res, nextCursor, err := svc.SearchTicketSummaries(context.Background(), req)
 		must.NoError(err)
@@ -653,7 +624,6 @@ func TestService_SearchTicketSummaries(t *testing.T) {
 		must := require.New(t)
 
 		repo := &mockRepository{}
-		bus := &mockEventBus{}
 		wgen := &mockWarrantyGenerator{}
 		isActive := true
 		req := TicketSearchRequest{
@@ -662,7 +632,7 @@ func TestService_SearchTicketSummaries(t *testing.T) {
 			Cursor:   "",
 		}
 		repo.On("Search", mock.Anything, req).Return([]models.ServiceTicket{*ticket1}, "", nil)
-		svc := NewService(repo, repo, &mockTxManager{}, wgen, bus, "this_is_a_secret_key_32_chars_ok")
+		svc := NewService(repo, repo, &mockTxManager{}, wgen, "this_is_a_secret_key_32_chars_ok")
 
 		res, nextCursor, err := svc.SearchTicketSummaries(context.Background(), req)
 		must.NoError(err)
@@ -680,7 +650,6 @@ func TestService_CreateTicket_Encryption(t *testing.T) {
 	rawPasscode := "my-secret-passcode-123"
 
 	repo := &mockRepository{}
-	bus := &mockEventBus{}
 	wgen := &mockWarrantyGenerator{}
 
 	// Verify that the model passed to repo.Create has an encrypted passcode
@@ -688,7 +657,7 @@ func TestService_CreateTicket_Encryption(t *testing.T) {
 		return tick.DevicePasscode != rawPasscode && len(tick.DevicePasscode) > len(rawPasscode)
 	})).Return(nil)
 
-	svc := NewService(repo, repo, &mockTxManager{}, wgen, bus, key)
+	svc := NewService(repo, repo, &mockTxManager{}, wgen, key)
 
 	req := CreateTicketRequest{
 		CustomerName:     "Budi Santoso",
@@ -720,7 +689,6 @@ func TestService_UpdateTicketStatus_Rollback(t *testing.T) {
 	}
 
 	repo := &mockRepository{}
-	bus := &mockEventBus{}
 	wgen := &mockWarrantyGenerator{}
 
 	// Mock getting the ticket initially
@@ -735,7 +703,7 @@ func TestService_UpdateTicketStatus_Rollback(t *testing.T) {
 	errWarranty := errors.New("warranty generation failed")
 	wgen.On("CreateWarranty", mock.Anything, "ticket-rollback", 30).Return(nil, errWarranty)
 
-	svc := NewService(repo, repo, &mockTxManager{}, wgen, bus, "this_is_a_secret_key_32_chars_ok")
+	svc := NewService(repo, repo, &mockTxManager{}, wgen, "this_is_a_secret_key_32_chars_ok")
 
 	// Call UpdateTicketStatus
 	res, err := svc.UpdateTicketStatus(context.Background(), "ticket-rollback", ChangeStatusRequest{Status: models.StatusCompleted})

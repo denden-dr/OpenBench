@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"github.com/denden-dr/OpenBench/internal/database"
-	"github.com/denden-dr/OpenBench/internal/events"
 	"github.com/denden-dr/OpenBench/internal/models"
 	"github.com/denden-dr/OpenBench/internal/testutils"
 	"github.com/denden-dr/OpenBench/internal/ticket"
@@ -28,7 +27,6 @@ func (f *fakeWarrantyGenerator) CreateWarranty(ctx context.Context, ticketID str
 		ID:       "warr-123",
 		TicketID: ticketID,
 		Status:   models.WarrantyStatusActive,
-		Notes:    nil,
 	}, nil
 }
 
@@ -47,11 +45,9 @@ func TestTicketHandler_Integration(t *testing.T) {
 	cmdRepo := ticket.NewCommandRepository(db)
 	queryRepo := ticket.NewQueryRepository(db)
 	txManager := database.NewTxManager(db)
-	bus := events.NewAsyncEventBus(10)
-	defer bus.Close()
 	wgen := &fakeWarrantyGenerator{}
 
-	service := ticket.NewService(queryRepo, cmdRepo, txManager, wgen, bus, "this_is_a_secret_key_32_chars_ok")
+	service := ticket.NewService(queryRepo, cmdRepo, txManager, wgen, "this_is_a_secret_key_32_chars_ok")
 	handler := ticket.NewHandler(service)
 
 	// Setup Fiber App
