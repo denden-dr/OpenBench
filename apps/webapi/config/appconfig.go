@@ -119,9 +119,14 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("config validation failed: %w", err)
 	}
 
-	// Database SSL enforcement in production
-	if cfg.App.Env == "production" && (cfg.DB.SSLMode == "disable" || cfg.DB.SSLMode == "") {
-		return nil, errors.New("database SSL mode cannot be disabled in production environment")
+	// Production environment safeguards
+	if cfg.App.Env == "production" {
+		if cfg.DB.SSLMode == "disable" || cfg.DB.SSLMode == "" {
+			return nil, errors.New("database SSL mode cannot be disabled in production environment")
+		}
+		if strings.Contains(cfg.App.AllowedOrigins, "*") {
+			return nil, errors.New("wildcard '*' in CORS allowed origins is not allowed in production environment")
+		}
 	}
 
 	return &cfg, nil

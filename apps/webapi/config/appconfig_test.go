@@ -166,6 +166,17 @@ func TestLoad_Validation(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, "require", cfg.DB.SSLMode)
 	})
+
+	t.Run("production environment with wildcard CORS origin", func(t *testing.T) {
+		setValidEnv()
+		defer clearEnv()
+		os.Setenv("APP_ENV", "production")
+		os.Setenv("DB_SSLMODE", "require")
+		os.Setenv("CORS_ALLOWED_ORIGINS", "*")
+		_, err := Load()
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "wildcard '*' in CORS allowed origins is not allowed in production")
+	})
 }
 
 func TestDBConfig_DSN(t *testing.T) {
