@@ -11,6 +11,8 @@ import {
   DialogFooter
 } from '@/components/ui/dialog'
 import { Loader2 } from 'lucide-react'
+import { toast } from '@/stores/toastStore'
+import { parseApiError } from '@/lib/api'
 
 interface UpdateStatusModalProps {
   isOpen: boolean
@@ -37,9 +39,9 @@ export function UpdateStatusModal({ isOpen, onOpenChange, ticket, onSuccess }: U
       await ticketService.updateTicketStatus(ticket.ticket_id, newStatus)
       onOpenChange(false)
       onSuccess()
+      toast.success('Status tiket berhasil diperbarui')
     } catch (err) {
-      console.error('Failed to update status:', err)
-      alert('Gagal memperbarui status tiket.')
+      toast.error(parseApiError(err))
     } finally {
       setStatusSubmitting(false)
     }

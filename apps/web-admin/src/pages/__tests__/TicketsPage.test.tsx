@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import TicketsPage from '../TicketsPage'
 import { ticketService } from '@/services/ticketService'
 import type { TicketListItem, TicketDetail } from '@/types/ticket'
+import { toast } from '@/stores/toastStore'
 
 vi.mock('@/services/ticketService', () => ({
   ticketService: {
@@ -11,6 +12,13 @@ vi.mock('@/services/ticketService', () => ({
     createTicket: vi.fn(),
     updateTicketStatus: vi.fn(),
     updateTicketDetails: vi.fn(),
+  },
+}))
+
+vi.mock('@/stores/toastStore', () => ({
+  toast: {
+    success: vi.fn(),
+    error: vi.fn(),
   },
 }))
 
@@ -78,7 +86,7 @@ describe('TicketsPage', () => {
     render(<TicketsPage />)
 
     await waitFor(() => {
-      expect(screen.getByText('Gagal memuat data tiket servis. Silakan coba lagi.')).toBeInTheDocument()
+      expect(screen.getByText('Network error')).toBeInTheDocument()
     })
   })
 
@@ -134,6 +142,34 @@ describe('TicketsPage', () => {
 
     await waitFor(() => {
       expect(ticketService.updateTicketStatus).toHaveBeenCalledWith('t-1', 'REPAIRING')
+    })
+  })
+
+  it('opens update status dialog and shows toast error when submission fails', async () => {
+    vi.mocked(ticketService.getTickets).mockResolvedValue({ data: mockTickets })
+    vi.mocked(ticketService.updateTicketStatus).mockRejectedValueOnce(
+      new Error('Sistem POS tidak responsif')
+    )
+
+    render(<TicketsPage />)
+
+    await waitFor(() => {
+      expect(screen.getByText('TKT-20260722-0001')).toBeInTheDocument()
+    })
+
+    const editButtons = screen.getAllByTitle('Update status')
+    fireEvent.click(editButtons[0])
+
+    await waitFor(() => {
+      expect(screen.getByText('Update Ticket Status')).toBeInTheDocument()
+    })
+
+    const submitBtn = screen.getByRole('button', { name: /Update Status/i })
+    fireEvent.click(submitBtn)
+
+    await waitFor(() => {
+      expect(ticketService.updateTicketStatus).toHaveBeenCalledWith('t-1', 'RECEIVED')
+      expect(toast.error).toHaveBeenCalledWith('Sistem POS tidak responsif')
     })
   })
 })

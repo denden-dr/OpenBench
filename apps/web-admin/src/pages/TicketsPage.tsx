@@ -9,13 +9,14 @@ import { CreateTicketModal } from '@/features/tickets/components/CreateTicketMod
 import { TicketDetailsModal } from '@/features/tickets/components/TicketDetailsModal'
 import { UpdateStatusModal } from '@/features/tickets/components/UpdateStatusModal'
 import { TicketsTable } from '@/features/tickets/components/TicketsTable'
+import { useAsync } from '@/hooks/useAsync'
+import { useDebounce } from '@/hooks/useDebounce'
 
 function TicketsPage() {
   const [searchQuery, setSearchQuery] = useState('')
+  const debouncedSearch = useDebounce(searchQuery, 300)
   const [activeFilterTab, setActiveFilterTab] = useState('all')
   const [tickets, setTickets] = useState<TicketListItem[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
 
   // Dialog / Modal Visibility States
   const [isCreateOpen, setIsCreateOpen] = useState(false)
@@ -26,27 +27,23 @@ function TicketsPage() {
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null)
   const [selectedTicketForStatus, setSelectedTicketForStatus] = useState<TicketListItem | null>(null)
 
+  const { loading, error, execute: loadTickets } = useAsync(
+    useCallback(() => ticketService.getTickets({
+      search: debouncedSearch.trim() || undefined
+    }), [debouncedSearch])
+  )
+
   const fetchTickets = useCallback(async () => {
-    setLoading(true)
-    setError(null)
     try {
-      const response = await ticketService.getTickets({
-        search: searchQuery.trim() || undefined
-      })
+      const response = await loadTickets()
       setTickets(response.data || [])
-    } catch (err: unknown) {
-      console.error('Failed to fetch tickets:', err)
-      setError('Gagal memuat data tiket servis. Silakan coba lagi.')
-    } finally {
-      setLoading(false)
+    } catch {
+      // Handled by useAsync
     }
-  }, [searchQuery])
+  }, [loadTickets])
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchTickets()
-    }, 300)
-    return () => clearTimeout(timer)
+    fetchTickets()
   }, [fetchTickets])
 
   const filteredTickets = tickets.filter(t => {

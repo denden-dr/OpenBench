@@ -69,4 +69,25 @@ export const setupInterceptors = (onUnauthorized?: () => void) => {
   )
 }
 
+export interface ApiErrorDetails {
+  message: string
+  errors?: Record<string, string>
+  status?: number
+}
+
+export const parseApiError = (error: unknown): string => {
+  if (axios.isAxiosError(error)) {
+    const data = error.response?.data
+    if (data && typeof data === 'object') {
+      return data.detail || data.title || data.message || 'Terjadi kesalahan pada server'
+    }
+    return error.message || 'Gagal terhubung ke server'
+  }
+  if (error instanceof Error) {
+    return error.message
+  }
+  return 'Terjadi kesalahan yang tidak diketahui'
+}
+
 export default api
+
