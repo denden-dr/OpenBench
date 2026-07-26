@@ -36,7 +36,7 @@ export function EvaluateClaimDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
-        <form onSubmit={onSubmit}>
+        <form onSubmit={onSubmit} noValidate>
           <DialogHeader>
             <DialogTitle className="text-xl font-extrabold text-slate-900 dark:text-slate-100">Evaluate Warranty Claim</DialogTitle>
             <DialogDescription className="text-slate-500 dark:text-slate-400">
