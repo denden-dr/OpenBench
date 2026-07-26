@@ -69,10 +69,10 @@ func registerRoutes(
 	authGroup.Post("/login", authLimiter, authMod.Handler.Login)
 	authGroup.Post("/refresh", authLimiter, authMod.Handler.Refresh)
 	authGroup.Post("/logout", authMod.Handler.Logout)
-	authGroup.Get("/me", auth.RequireAuth(cfg, authMod.QueryRepo), authMod.Handler.Me)
+	authGroup.Get("/me", auth.RequireAuth(cfg, authMod.QueryRepo, authMod.BlacklistCache), authMod.Handler.Me)
 
 	// Protected Admin Routes
-	adminGroup := apiGroup.Group("/admin", auth.RequireAuth(cfg, authMod.QueryRepo), auth.RequireRole("ADMIN"))
+	adminGroup := apiGroup.Group("/admin", auth.RequireAuth(cfg, authMod.QueryRepo, authMod.BlacklistCache), auth.RequireRole("ADMIN"))
 	adminGroup.Get("/health/detail", healthMod.Handler.HealthCheckDetail)
 	adminGroup.Get("/profile", authMod.Handler.Profile)
 
