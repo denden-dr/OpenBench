@@ -9,6 +9,8 @@ import { VoidWarrantyDialog } from '@/features/warranty/components/VoidWarrantyD
 import { CreateClaimDialog } from '@/features/warranty/components/CreateClaimDialog'
 import { EvaluateClaimDialog } from '@/features/warranty/components/EvaluateClaimDialog'
 import { EditClaimDialog } from '@/features/warranty/components/EditClaimDialog'
+import { toast } from '@/stores/toastStore'
+import { parseApiError } from '@/lib/api'
 
 function WarrantyPage() {
   const [claims, setClaims] = useState<WarrantyClaim[]>([])
@@ -74,7 +76,7 @@ function WarrantyPage() {
       setFoundWarranty(null)
       setSearchedTicketNum(ticketToSearch.trim())
       setHasSearched(true)
-      setSearchError(err?.response?.data?.detail || err?.message || 'Warranty not found')
+      setSearchError(parseApiError(err))
     } finally {
       setSearching(false)
     }
@@ -96,8 +98,9 @@ function WarrantyPage() {
       setIsVoidOpen(false)
       setSelectedWarranty(null)
       setVoidNotes('')
+      toast.success('Garansi berhasil dibatalkan')
     } catch (err: any) {
-      alert(err?.response?.data?.detail || 'Failed to void warranty')
+      toast.error(parseApiError(err))
     }
   }
 
@@ -115,8 +118,9 @@ function WarrantyPage() {
       setIsClaimOpen(false)
       setClaimIssue('')
       setActiveTab('queue')
+      toast.success('Klaim garansi berhasil diajukan')
     } catch (err: any) {
-      alert(err?.response?.data?.detail || 'Failed to create claim')
+      toast.error(parseApiError(err))
     }
   }
 
@@ -126,7 +130,7 @@ function WarrantyPage() {
     if (!selectedClaim) return
 
     if ((evalStatus === 'REJECTED' || evalStatus === 'VOID') && !evalNotes.trim()) {
-      alert('Notes are required when rejecting or voiding a claim')
+      toast.warning('Catatan wajib diisi saat menolak atau membatalkan klaim')
       return
     }
 
@@ -145,8 +149,9 @@ function WarrantyPage() {
       setIsEvaluateOpen(false)
       setSelectedClaim(null)
       setEvalNotes('')
+      toast.success('Klaim garansi berhasil dievaluasi')
     } catch (err: any) {
-      alert(err?.response?.data?.detail || 'Failed to evaluate claim')
+      toast.error(parseApiError(err))
     }
   }
 
@@ -163,8 +168,9 @@ function WarrantyPage() {
       setClaims(claims.map(c => (c.claim_id === updated.claim_id ? updated : c)))
       setIsEditClaimOpen(false)
       setSelectedClaim(null)
+      toast.success('Informasi klaim berhasil diperbarui')
     } catch (err: any) {
-      alert(err?.response?.data?.detail || 'Failed to update claim')
+      toast.error(parseApiError(err))
     }
   }
 
