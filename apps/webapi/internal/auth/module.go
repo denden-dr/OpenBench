@@ -10,8 +10,9 @@ import (
 
 // Module encapsulates the external-facing handlers and query repositories of the auth package.
 type Module struct {
-	Handler    *Handler
-	QueryRepo  QueryRepository
+	Handler        *Handler
+	QueryRepo      QueryRepository
+	BlacklistCache *BlacklistCache
 }
 
 // NewModule initializes the entire auth domain, spins up the cleanup worker,
@@ -21,6 +22,8 @@ func NewModule(db *sqlx.DB, cfg *config.Config) (Module, func()) {
 		WithTTL(15 * time.Minute).
 		WithJanitor().
 		Build()
+
+	blacklistCache := NewBlacklistCache()
 
 	qr := NewQueryRepository(db, cache)
 	cr := NewCommandRepository(db, cache)
@@ -35,7 +38,8 @@ func NewModule(db *sqlx.DB, cfg *config.Config) (Module, func()) {
 	}
 
 	return Module{
-		Handler:    NewHandler(svc, cfg),
-		QueryRepo:  qr,
+		Handler:        NewHandler(svc, cfg),
+		QueryRepo:      qr,
+		BlacklistCache: blacklistCache,
 	}, cleanup
 }

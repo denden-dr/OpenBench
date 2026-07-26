@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log/slog"
 	"strings"
+	"time"
 
 	"github.com/denden-dr/OpenBench/config"
 	"github.com/denden-dr/OpenBench/internal/utils"
@@ -11,7 +12,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-func RequireAuth(cfg *config.Config, queryRepo QueryRepository) fiber.Handler {
+func RequireAuth(cfg *config.Config, queryRepo QueryRepository, cache ...*BlacklistCache) fiber.Handler {
 	return func(c fiber.Ctx) error {
 		var accessToken string
 		authHeader := c.Get("Authorization")
@@ -53,13 +54,38 @@ func RequireAuth(cfg *config.Config, queryRepo QueryRepository) fiber.Handler {
 
 		jti, ok := claims["jti"].(string)
 		if ok && jti != "" {
-			isBlacklisted, err := queryRepo.IsTokenBlacklisted(c.Context(), jti)
-			if err != nil || isBlacklisted {
+			var isBlacklisted bool
+			var cacheObj *BlacklistCache
+			if len(cache) > 0 && cache[0] != nil {
+				cacheObj = cache[0]
+				isBlacklisted = cacheObj.IsBlacklisted(jti)
+			}
+
+			if !isBlacklisted {
+				var err error
+				isBlacklisted, err = queryRepo.IsTokenBlacklisted(c.Context(), jti)
+				if err != nil {
+					slog.WarnContext(c.Context(), "Error checking blacklist in DB",
+						slog.String("jti", jti),
+						slog.Any("error", err),
+					)
+				}
+				if isBlacklisted && cacheObj != nil {
+					var expTime time.Time
+					if expClaim, ok := claims["exp"].(float64); ok {
+						expTime = time.Unix(int64(expClaim), 0)
+					} else {
+						expTime = time.Now().Add(15 * time.Minute)
+					}
+					cacheObj.SetBlacklisted(jti, expTime)
+				}
+			}
+
+			if isBlacklisted {
 				slog.WarnContext(c.Context(), "Access attempt with revoked token",
 					slog.String("jti", jti),
 					slog.String("path", c.Path()),
 					slog.String("method", c.Method()),
-					slog.Any("error", err),
 				)
 				return utils.SendProblem(c, fiber.StatusUnauthorized, "/errors/unauthorized", "Unauthorized Access", "Access token has been revoked.")
 			}
