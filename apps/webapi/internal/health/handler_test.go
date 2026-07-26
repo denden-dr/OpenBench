@@ -9,13 +9,13 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestHealthCheckPublic(t *testing.T) {
+func TestLivenessCheck(t *testing.T) {
 	app := fiber.New()
-	handler := NewHealthHandler(nil) // DB can be nil for public health check
+	handler := NewHealthHandler(nil)
 
-	app.Get("/health", handler.HealthCheckPublic)
+	app.Get("/healthz", handler.LivenessCheck)
 
-	req, err := http.NewRequest("GET", "/health", nil)
+	req, err := http.NewRequest("GET", "/healthz", nil)
 	require.NoError(t, err)
 
 	resp, err := app.Test(req)
@@ -23,4 +23,20 @@ func TestHealthCheckPublic(t *testing.T) {
 	defer resp.Body.Close()
 
 	assert.Equal(t, fiber.StatusOK, resp.StatusCode)
+}
+
+func TestReadinessCheck_NilDB(t *testing.T) {
+	app := fiber.New()
+	handler := NewHealthHandler(nil)
+
+	app.Get("/readyz", handler.ReadinessCheck)
+
+	req, err := http.NewRequest("GET", "/readyz", nil)
+	require.NoError(t, err)
+
+	resp, err := app.Test(req)
+	require.NoError(t, err)
+	defer resp.Body.Close()
+
+	assert.Equal(t, fiber.StatusServiceUnavailable, resp.StatusCode)
 }
