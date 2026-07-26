@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 	"log/slog"
+	"os"
 	"time"
 
 	"github.com/denden-dr/OpenBench/config"
@@ -45,13 +46,21 @@ func NewPostgresDB(cfg config.DBConfig) (*sqlx.DB, error) {
 	driver := rawDB.Driver()
 	rawDB.Close()
 
-	// Wrap the driver with sqldb-logger for query logging.
-	loggerAdapter := &slogAdapter{}
-	wrappedDB := sqldblogger.OpenDriver(cfg.DSN(), driver, loggerAdapter,
-		sqldblogger.WithQueryerLevel(sqldblogger.LevelDebug),
-		sqldblogger.WithExecerLevel(sqldblogger.LevelDebug),
-		sqldblogger.WithPreparerLevel(sqldblogger.LevelDebug),
-	)
+	// Wrap the driver with sqldb-logger for query logging only in development or when explicitly enabled.
+	var wrappedDB *sql.DB
+	if os.Getenv("APP_ENV") == "development" || os.Getenv("DB_LOG_ENABLED") == "true" {
+		loggerAdapter := &slogAdapter{}
+		wrappedDB = sqldblogger.OpenDriver(cfg.DSN(), driver, loggerAdapter,
+			sqldblogger.WithQueryerLevel(sqldblogger.LevelDebug),
+			sqldblogger.WithExecerLevel(sqldblogger.LevelDebug),
+			sqldblogger.WithPreparerLevel(sqldblogger.LevelDebug),
+		)
+	} else {
+		wrappedDB, err = sql.Open("pgx", cfg.DSN())
+		if err != nil {
+			return nil, fmt.Errorf("unable to open database connection: %w", err)
+		}
+	}
 
 	// Apply connection pool configurations.
 	wrappedDB.SetMaxOpenConns(int(cfg.MaxConns))
