@@ -27,16 +27,20 @@ func registerRoutes(
 	posMod pos.Module,
 	dashboardMod dashboard.Module,
 ) {
-	// Global Public Health Route
+	// Global Public Health & Kubernetes Probe Routes
 	app.Get("/health", healthMod.Handler.HealthCheckPublic)
+	app.Get("/healthz", healthMod.Handler.LivenessCheck)
+	app.Get("/readyz", healthMod.Handler.ReadinessCheck)
 
-	maxRequests := 5
+	maxAuthRequests := 5
+	maxGlobalRequests := 100
 	if cfg.App.Env == "testing" {
-		maxRequests = 1000
+		maxAuthRequests = 1000
+		maxGlobalRequests = 5000
 	}
 
 	authLimiter := limiter.New(limiter.Config{
-		Max:        maxRequests,
+		Max:        maxAuthRequests,
 		Expiration: 1 * time.Minute,
 		KeyGenerator: func(c fiber.Ctx) string {
 			return c.IP()
@@ -46,15 +50,29 @@ func registerRoutes(
 		},
 	})
 
+	globalLimiter := limiter.New(limiter.Config{
+		Max:        maxGlobalRequests,
+		Expiration: 1 * time.Minute,
+		KeyGenerator: func(c fiber.Ctx) string {
+			return c.IP()
+		},
+		LimitReached: func(c fiber.Ctx) error {
+			return utils.SendProblem(c, fiber.StatusTooManyRequests, "/errors/too-many-requests", "Too Many Requests", "Batas kuota permintaan API terlampaui. Silakan coba lagi nanti.")
+		},
+	})
+
+	// Base API Group with Global Rate Limiting
+	apiGroup := app.Group("/api/v1", globalLimiter)
+
 	// Auth Public & Protected Routes
-	authGroup := app.Group("/api/v1/auth")
+	authGroup := apiGroup.Group("/auth")
 	authGroup.Post("/login", authLimiter, authMod.Handler.Login)
 	authGroup.Post("/refresh", authLimiter, authMod.Handler.Refresh)
 	authGroup.Post("/logout", authMod.Handler.Logout)
 	authGroup.Get("/me", auth.RequireAuth(cfg, authMod.QueryRepo), authMod.Handler.Me)
 
 	// Protected Admin Routes
-	adminGroup := app.Group("/api/v1/admin", auth.RequireAuth(cfg, authMod.QueryRepo), auth.RequireRole("ADMIN"))
+	adminGroup := apiGroup.Group("/admin", auth.RequireAuth(cfg, authMod.QueryRepo), auth.RequireRole("ADMIN"))
 	adminGroup.Get("/health/detail", healthMod.Handler.HealthCheckDetail)
 	adminGroup.Get("/profile", authMod.Handler.Profile)
 
